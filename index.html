@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who Controls Whom? - Day 01</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #e3d9cf;
+      color: #3d354b;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    #view {
+      width: 90%;
+      max-width: 820px;
+      height: 460px;
+      margin: 20px auto;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    button {
+      padding: 12px 24px;
+      margin: 5px;
+      cursor: pointer;
+    }
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <h1>Who Controls Whom?</h1>
+  <p>Day 01｜貓咪角色測試</p>
+
+  <div id="view"></div>
+
+  <button id="idle">待機</button>
+  <button id="eat">吃飯</button>
+  <p id="status">正在載入貓咪...</p>
+
+<h2>攝影機動作測試</h2>
+
+<button id="startCamera">開啟攝影機</button>
+<button id="stopCamera">關閉攝影機</button>
+
+<div>
+  <video
+    id="webcam"
+    autoplay
+    muted
+    playsinline
+    style="width: 320px; max-width: 90%; transform: scaleX(-1);">
+  </video>
+</div>
+
+<p id="poseStatus">尚未開啟攝影機</p>
+
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const view = document.getElementById('view');
+    const status = document.getElementById('status');
+
+    // 1. 建立場景
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#ffffff');
+
+    // 2. 建立攝影機與渲染器
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    view.appendChild(renderer.domElement);
+
+    // 3. 加入燈光
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb5a7a0, 2));
+
+    const light = new THREE.DirectionalLight(0xffffff, 2);
+    light.position.set(3, 5, 4);
+    scene.add(light);
+
+    // 4. 允許滑鼠旋轉視角
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    let mixer = null;
+    let clips = [];
+    let activeAction = null;
+
+    // 5. 載入貓咪模型
+    const loader = new GLTFLoader();
+
+    loader.load('./assets/animal_cat.glb', (gltf) => {
+      const cat = gltf.scene;
+      scene.add(cat);
+
+      // 自動將模型置中
+      const box = new THREE.Box3().setFromObject(cat);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      cat.position.sub(center);
+
+      const d = Math.max(size.length(), 0.5);
+      camera.position.set(d * 0.5, d * 0.3, d * 1.5);
+      camera.lookAt(0, 0, 0);
+      controls.target.set(0, 0, 0);
+      controls.update();
+
+      // 讀取模型內建動畫
+      mixer = new THREE.AnimationMixer(cat);
+      clips = gltf.animations;
+
+
+    mixer.addEventListener('finished', (event) => {
+    const finishedName = event.action.getClip().name.toLowerCase();
+
+    if (event.action === activeAction && finishedName.includes('eat')) {
+        playAnimation('idle');
+    }
+    });
+
+
+
+      console.log('貓咪動畫清單：', clips.map(c => c.name));
+      status.textContent = '貓咪載入成功！可以測試動作。';
+
+      playAnimation('idle');
+
+    }, undefined, (error) => {
+      console.error(error);
+      status.textContent = '載入失敗，請檢查 animal_cat.glb 的位置。';
+    });
+
+    // 6. 切換動畫
+    
+function playAnimation(name) {
+  if (!mixer) return;
+
+  // 尋找模型中的動畫
+  const clip = clips.find(c => c.name.toLowerCase() === name)
+    || clips.find(c => c.name.toLowerCase().includes(name));
+
+  if (!clip) {
+    status.textContent = '找不到動畫：' + name;
+    return;
+  }
+
+  const nextAction = mixer.clipAction(clip);
+
+  // 如果同一個動畫正在播放，就不要重複啟動
+  if (activeAction === nextAction && nextAction.isRunning()) {
+    return;
+  }
+
+  nextAction.reset();
+
+  if (name === 'idle') {
+    // 待機：持續循環
+    nextAction.setLoop(THREE.LoopRepeat, Infinity);
+    nextAction.clampWhenFinished = false;
+  } else {
+    // 其他動作：只播放一次
+    nextAction.setLoop(THREE.LoopOnce, 1);
+    nextAction.clampWhenFinished = true;
+  }
+
+  nextAction.play();
+
+  // 讓兩段動畫柔和銜接
+  if (activeAction && activeAction !== nextAction) {
+    activeAction.fadeOut(0.25);
+    nextAction.fadeIn(0.25);
+  }
+
+  activeAction = nextAction;
+  status.textContent = '正在播放：' + clip.name;
+}
+
+
+    document.getElementById('idle').onclick = () => playAnimation('idle');
+    document.getElementById('eat').onclick = () => playAnimation('eat');
+
+    // 7. 持續更新畫面
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+
+      if (mixer) mixer.update(delta);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    function resize() {
+      const w = view.clientWidth;
+      const h = view.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+    animate();
+  </script>
+</body>
+<script type="module" src="./camera.js"></script>
+</html>
