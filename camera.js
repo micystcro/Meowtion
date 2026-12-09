@@ -77,11 +77,16 @@ function detectPose() {
       const rightWrist = points[16];
 
       // 畫面中 y 越小，代表位置越高
-      const leftRaised =
-        leftWrist.y < leftShoulder.y - 0.05;
+      const leftRaised =leftWrist.y < leftShoulder.y - 0.05;
 
-      const rightRaised =
-        rightWrist.y < rightShoulder.y - 0.05;
+      const rightRaised =rightWrist.y < rightShoulder.y - 0.05;
+
+      window.dispatchEvent(new CustomEvent('viewerPose', {
+        detail: {
+          leftRaised: leftRaised,
+          rightRaised: rightRaised
+        }
+      }));
 
       if (leftRaised || rightRaised) {
         poseStatus.textContent = '偵測到舉手！';
@@ -91,6 +96,12 @@ function detectPose() {
 
     } else {
       poseStatus.textContent = '尚未偵測到人體';
+      window.dispatchEvent(new CustomEvent('viewerPose', {
+      detail: {
+        leftRaised: false,
+        rightRaised: false
+      }
+    }));
     }
   }
 

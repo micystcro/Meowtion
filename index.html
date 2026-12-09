@@ -100,13 +100,34 @@
     let clips = [];
     let activeAction = null;
 
+    const catRoot = new THREE.Group();
+    scene.add(catRoot);
+
+    let leftHandRaised = false;
+    let rightHandRaised = false;
+
     // 5. 載入貓咪模型
     const loader = new GLTFLoader();
 
+    window.addEventListener('viewerPose', (event) => {
+      leftHandRaised = event.detail.leftRaised;
+      rightHandRaised = event.detail.rightRaised;
+    });
+
     loader.load('./assets/animal_cat.glb', (gltf) => {
       const cat = gltf.scene;
-      scene.add(cat);
+      catRoot.add(cat);
+      
+      const boneNames = [];
 
+      cat.traverse((object) => {
+        if (object.isBone) {
+          boneNames.push(object.name);
+        }
+      });
+
+  console.log('貓咪骨架數量：', boneNames.length);
+  console.table(boneNames);
       // 自動將模型置中
       const box = new THREE.Box3().setFromObject(cat);
       const center = box.getCenter(new THREE.Vector3());
@@ -194,13 +215,33 @@ function playAnimation(name) {
     document.getElementById('eat').onclick = () => playAnimation('eat');
 
     // 7. 持續更新畫面
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
 
     function animate() {
       requestAnimationFrame(animate);
-      const delta = clock.getDelta();
+
+      timer.update();
+      const delta = timer.getDelta();
 
       if (mixer) mixer.update(delta);
+
+  
+      let targetTilt = 0;
+
+      if (leftHandRaised && !rightHandRaised) {
+        targetTilt =-0.15;
+      } else if (rightHandRaised && !leftHandRaised) {
+        targetTilt = 0.15;
+      }
+
+      // 逐漸靠近目標角度，避免突然跳動
+      catRoot.rotation.z = THREE.MathUtils.lerp(
+        catRoot.rotation.z,
+        targetTilt,
+        Math.min(delta * 7, 1)
+      );
+
       controls.update();
       renderer.render(scene, camera);
     }
