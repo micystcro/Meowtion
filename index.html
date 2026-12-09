@@ -47,6 +47,78 @@
 
   <button id="idle">待機</button>
   <button id="eat">吃飯</button>
+
+<h3>Day 04｜骨架控制測試</h3>
+
+<div>
+  <label>
+    頭部：
+    <input id="headSlider"
+           type="range"
+           min="-0.35" max="0.35"
+           step="0.01" value="0">
+           <span id="headValue">0.00</span>
+  </label>
+</div>
+
+<div>
+  <label>
+    左前爪：
+    <input id="leftSlider"
+           type="range"
+           min="-0.5" max="0.5"
+           step="0.01" value="0">
+           <span id="leftValue">0.00</span>
+  </label>
+</div>
+
+<div>
+  <label>
+    右前爪：
+    <input id="rightSlider"
+           type="range"
+           min="-0.5" max="0.5"
+           step="0.01" value="0">
+            <span id="rightValue">0.00</span>
+  </label>
+</div>
+
+<h4>骨架旋轉軸測試</h4>
+
+<div>
+  頭部旋轉軸：
+  <select id="headAxis">
+    <option value="x">X 軸</option>
+    <option value="y" selected>Y 軸</option>
+    <option value="z">Z 軸</option>
+  </select>
+</div>
+
+<div>
+  左前爪旋轉軸：
+  <select id="leftAxis">
+    <option value="x" selected>X 軸</option>
+    <option value="y">Y 軸</option>
+    <option value="z">Z 軸</option>
+  </select>
+</div>
+
+<div>
+  右前爪旋轉軸：
+  <select id="rightAxis">
+    <option value="x" selected>X 軸</option>
+    <option value="y">Y 軸</option>
+    <option value="z">Z 軸</option>
+  </select>
+</div>
+
+
+<label>
+  <input id="cameraMode" type="checkbox">
+  使用攝影機控制骨架
+</label>
+ 
+<p id="poseDebug">頭部角度：尚未偵測</p>
   <p id="status">正在載入貓咪...</p>
 
 <h2>攝影機動作測試</h2>
@@ -100,24 +172,161 @@
     let clips = [];
     let activeAction = null;
 
+
+const bones = {
+  head: null,
+  left: null,
+  right: null
+};
+
+
+// 記錄骨架原始旋轉
+const boneRest = {};
+
+// 手動拉桿的目標角度
+const manualPose = {
+  head: 0,
+  left: 0,
+  right: 0
+};
+
+// 畫面目前的角度
+const currentPose = {
+  head: 0,
+  left: 0,
+  right: 0
+};
+
+// 攝影機送來的資料
+const cameraPose = {
+  headTilt: 0,
+  leftRaised: false,
+  rightRaised: false
+};
+let cameraMode = false
+
+
+// 骨架局部旋轉軸：先測試，之後確認
+const boneAxes = {
+  head: 'y',
+  left: 'x',
+  right: 'x'
+};
+
+const poseSettings = {
+  headMax: 0.26,
+  pawMax: 0.43,
+  headSign: 1,
+  leftSign: -1,
+  rightSign: -1
+};
+
+
+
+const axes = {
+  x: new THREE.Vector3(1, 0, 0),
+  y: new THREE.Vector3(0, 1, 0),
+  z: new THREE.Vector3(0, 0, 1)
+};
+
     const catRoot = new THREE.Group();
     scene.add(catRoot);
-
-    let leftHandRaised = false;
-    let rightHandRaised = false;
 
     // 5. 載入貓咪模型
     const loader = new GLTFLoader();
 
-    window.addEventListener('viewerPose', (event) => {
-      leftHandRaised = event.detail.leftRaised;
-      rightHandRaised = event.detail.rightRaised;
-    });
+
+    
+window.addEventListener('viewerPose', (event) => {
+
+  cameraPose.leftRaised =
+    Boolean(event.detail.leftRaised);
+
+  cameraPose.rightRaised =
+    Boolean(event.detail.rightRaised);
+
+  cameraPose.headTilt =
+    Number(event.detail.headTilt) || 0;
+
+  // 顯示攝影機辨識數值
+  document.getElementById('poseDebug').textContent =
+    '頭部角度：' + cameraPose.headTilt.toFixed(3) +
+    ' ｜左手：' + cameraPose.leftRaised +
+    ' ｜右手：' + cameraPose.rightRaised;
+});
+
+
+
+
+document.getElementById('headSlider')
+  .addEventListener('input', (event) => {
+    manualPose.head = Number(event.target.value);
+
+    document.getElementById('headValue').textContent =
+      manualPose.head.toFixed(2);
+  });
+
+document.getElementById('leftSlider')
+  .addEventListener('input', (event) => {
+    manualPose.left = Number(event.target.value);
+
+    document.getElementById('leftValue').textContent =
+      manualPose.left.toFixed(2);
+  });
+
+document.getElementById('rightSlider')
+  .addEventListener('input', (event) => {
+    manualPose.right = Number(event.target.value);
+
+    document.getElementById('rightValue').textContent =
+      manualPose.right.toFixed(2);
+  });
+
+document.getElementById('cameraMode')
+  .addEventListener('change', (event) => {
+
+    cameraMode = event.target.checked;
+
+    console.log(
+      '目前控制模式：',
+      cameraMode ? '攝影機控制' : '手動拉桿'
+    );
+  });
+
+
+  for (const key of ['head', 'left', 'right']) {
+
+  const select = document.getElementById(key + 'Axis');
+
+  select.addEventListener('change', () => {
+    boneAxes[key] = select.value;
+
+    console.log(key + ' 使用 ' + select.value + ' 軸');
+  });
+}
+
+
 
     loader.load('./assets/animal_cat.glb', (gltf) => {
       const cat = gltf.scene;
       catRoot.add(cat);
       
+  // 指定要控制的三個骨架
+  bones.head = cat.getObjectByName('Head');
+  bones.left = cat.getObjectByName('FrontUpperLeg_L');
+  bones.right = cat.getObjectByName('FrontUpperLeg_R');
+
+  // 保存每個骨架的原始旋轉
+  for (const key of Object.keys(bones)) {
+    if (bones[key]) {
+      boneRest[key] = bones[key].quaternion.clone();
+    } else {
+      console.warn('找不到骨架：', key);
+    }
+  }
+
+  console.log('Day 04 骨架：', bones);
+
       const boneNames = [];
 
       cat.traverse((object) => {
@@ -218,33 +427,76 @@ function playAnimation(name) {
     const timer = new THREE.Timer();
     timer.connect(document);
 
-    function animate() {
-      requestAnimationFrame(animate);
+    
+function animate() {
+  requestAnimationFrame(animate);
 
-      timer.update();
-      const delta = timer.getDelta();
+  timer.update();
+  const delta = Math.min(timer.getDelta(), 0.05);
 
-      if (mixer) mixer.update(delta);
+  // 1. 還原上次的額外骨架旋轉
+  for (const key of Object.keys(bones)) {
+    const bone = bones[key];
 
-  
-      let targetTilt = 0;
-
-      if (leftHandRaised && !rightHandRaised) {
-        targetTilt =-0.15;
-      } else if (rightHandRaised && !leftHandRaised) {
-        targetTilt = 0.15;
-      }
-
-      // 逐漸靠近目標角度，避免突然跳動
-      catRoot.rotation.z = THREE.MathUtils.lerp(
-        catRoot.rotation.z,
-        targetTilt,
-        Math.min(delta * 7, 1)
-      );
-
-      controls.update();
-      renderer.render(scene, camera);
+    if (bone && boneRest[key]) {
+      bone.quaternion.copy(boneRest[key]);
     }
+  }
+
+  // 2. 更新原本的待機／吃飯動畫
+  if (mixer) mixer.update(delta);
+
+  // 3. 決定這次要用拉桿還是攝影機
+  
+  // 將攝影機頭部傾斜值轉成 -1 到 1
+  const cameraHead = THREE.MathUtils.clamp(
+    cameraPose.headTilt / 0.15,
+    -1,
+    1
+  );
+
+  // 套用 Day 04 校正的骨架角度
+  const targets = {
+    head: cameraMode
+      ? cameraHead * poseSettings.headMax * poseSettings.headSign
+      : manualPose.head,
+
+    left: cameraMode
+      ? (cameraPose.leftRaised
+          ? poseSettings.pawMax * poseSettings.leftSign
+          : 0)
+      : manualPose.left,
+
+    right: cameraMode
+      ? (cameraPose.rightRaised
+          ? poseSettings.pawMax * poseSettings.rightSign
+          : 0)
+      : manualPose.right
+  };
+
+
+  // 4. 平滑地更新骨架角度
+  for (const key of Object.keys(bones)) {
+    const bone = bones[key];
+    if (!bone) continue;
+
+    currentPose[key] = THREE.MathUtils.damp(
+      currentPose[key],
+      targets[key],
+      8,
+      delta
+    );
+
+    bone.rotateOnAxis(
+      axes[boneAxes[key]],
+      currentPose[key]
+    );
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
 
     function resize() {
       const w = view.clientWidth;
@@ -258,6 +510,6 @@ function playAnimation(name) {
     resize();
     animate();
   </script>
+  <script type="module" src="./camera.js"></script>
 </body>
-<script type="module" src="./camera.js"></script>
 </html>

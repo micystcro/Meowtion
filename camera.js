@@ -81,10 +81,35 @@ function detectPose() {
 
       const rightRaised =rightWrist.y < rightShoulder.y - 0.05;
 
+// Day 04：偵測頭部傾斜
+
+// MediaPipe 的左右耳關鍵點
+const leftEar = points[7];
+const rightEar = points[8];
+
+let headTilt = 0;
+
+if (leftEar && rightEar) {
+
+  // 計算兩耳的水平與垂直距離
+  const dx = Math.abs(rightEar.x - leftEar.x);
+  const dy = rightEar.y - leftEar.y;
+
+  // 避免距離過小造成不穩定
+  if (dx > 0.035) {
+    headTilt = Math.atan2(dy, dx);
+  }
+
+  // 將角度限制在 -0.3 到 +0.3
+  headTilt = Math.max(-0.3, Math.min(0.3, headTilt));
+}
+
+
       window.dispatchEvent(new CustomEvent('viewerPose', {
         detail: {
           leftRaised: leftRaised,
-          rightRaised: rightRaised
+          rightRaised: rightRaised,
+          headTilt: headTilt
         }
       }));
 
@@ -99,7 +124,8 @@ function detectPose() {
       window.dispatchEvent(new CustomEvent('viewerPose', {
       detail: {
         leftRaised: false,
-        rightRaised: false
+        rightRaised: false,
+        headTilt: 0
       }
     }));
     }
