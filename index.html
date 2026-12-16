@@ -83,6 +83,18 @@
   </label>
 </div>
 
+<div>
+  <label>
+    尾巴：
+    <input id="tailSlider"
+           type="range"
+           min="-0.5" max="0.5"
+           step="0.01" value="0">
+    <span id="tailValue">0.00</span>
+  </label>
+</div>
+
+
 <h4>骨架旋轉軸測試</h4>
 
 <div>
@@ -111,6 +123,18 @@
     <option value="z">Z 軸</option>
   </select>
 </div>
+
+
+<div>
+  尾巴旋轉軸：
+  <select id="tailAxis">
+    <option value="x">X 軸</option>
+    <option value="y" selected>Y 軸</option>
+    <option value="z">Z 軸</option>
+  </select>
+</div>
+
+
 
 
 <label>
@@ -176,7 +200,8 @@
 const bones = {
   head: null,
   left: null,
-  right: null
+  right: null,
+  tail: null
 };
 
 
@@ -187,14 +212,16 @@ const boneRest = {};
 const manualPose = {
   head: 0,
   left: 0,
-  right: 0
+  right: 0,
+  tail: 0
 };
 
 // 畫面目前的角度
 const currentPose = {
   head: 0,
   left: 0,
-  right: 0
+  right: 0,
+  tail: 0
 };
 
 // 攝影機送來的資料
@@ -209,8 +236,9 @@ let cameraMode = false
 // 骨架局部旋轉軸：先測試，之後確認
 const boneAxes = {
   head: 'y',
-  left: 'x',
-  right: 'x'
+  left: 'y',
+  right: 'y',
+  tail: 'y'
 };
 
 const poseSettings = {
@@ -282,6 +310,15 @@ document.getElementById('rightSlider')
       manualPose.right.toFixed(2);
   });
 
+document.getElementById('tailSlider')
+  .addEventListener('input', (event) => {
+    manualPose.tail = Number(event.target.value);
+
+    document.getElementById('tailValue').textContent =
+      manualPose.tail.toFixed(2);
+  });
+
+
 document.getElementById('cameraMode')
   .addEventListener('change', (event) => {
 
@@ -294,7 +331,7 @@ document.getElementById('cameraMode')
   });
 
 
-  for (const key of ['head', 'left', 'right']) {
+  for (const key of ['head', 'left', 'right', 'tail']) {
 
   const select = document.getElementById(key + 'Axis');
 
@@ -307,14 +344,15 @@ document.getElementById('cameraMode')
 
 
 
-    loader.load('./assets/animal_cat.glb', (gltf) => {
+    loader.load('./assets/animal_cat_test_v2.glb', (gltf) => {
       const cat = gltf.scene;
       catRoot.add(cat);
       
   // 指定要控制的三個骨架
-  bones.head = cat.getObjectByName('Head');
-  bones.left = cat.getObjectByName('FrontUpperLeg_L');
-  bones.right = cat.getObjectByName('FrontUpperLeg_R');
+  bones.head = cat.getObjectByName('HEAD_CTRL');
+  bones.left = cat.getObjectByName('PAW_L_CTRL');
+  bones.right = cat.getObjectByName('PAW_R_CTRL');
+  bones.tail = cat.getObjectByName('TAIL_CTRL');
 
   // 保存每個骨架的原始旋轉
   for (const key of Object.keys(bones)) {
@@ -456,23 +494,27 @@ function animate() {
   );
 
   // 套用 Day 04 校正的骨架角度
-  const targets = {
-    head: cameraMode
-      ? cameraHead * poseSettings.headMax * poseSettings.headSign
-      : manualPose.head,
+  
+const targets = {
+  head: cameraMode
+    ? cameraHead * poseSettings.headMax * poseSettings.headSign
+    : manualPose.head,
 
-    left: cameraMode
-      ? (cameraPose.leftRaised
-          ? poseSettings.pawMax * poseSettings.leftSign
-          : 0)
-      : manualPose.left,
+  left: cameraMode
+    ? (cameraPose.leftRaised
+        ? poseSettings.pawMax * poseSettings.leftSign
+        : 0)
+    : manualPose.left,
 
-    right: cameraMode
-      ? (cameraPose.rightRaised
-          ? poseSettings.pawMax * poseSettings.rightSign
-          : 0)
-      : manualPose.right
-  };
+  right: cameraMode
+    ? (cameraPose.rightRaised
+        ? poseSettings.pawMax * poseSettings.rightSign
+        : 0)
+    : manualPose.right,
+
+  tail: manualPose.tail
+};
+
 
 
   // 4. 平滑地更新骨架角度
