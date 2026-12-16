@@ -1,34 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Who Controls Whom? - Day 01</title>
-
+  <title>Who Controls Whom?｜Day 06 整理版</title>
   <style>
-    body {
-      margin: 0;
-      background: #e3d9cf;
-      color: #3d354b;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
-    #view {
-      width: 90%;
-      max-width: 820px;
-      height: 460px;
-      margin: 20px auto;
-      border-radius: 20px;
-      overflow: hidden;
-    }
-    button {
-      padding: 12px 24px;
-      margin: 5px;
-      cursor: pointer;
-    }
+    :root { color-scheme: light; font-family: Arial, "Noto Sans TC", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 12px 60px; background: #e3d9cf; color: #3d354b; text-align: center; }
+    h1 { margin: 6px 0; }
+    .subtitle { margin: 4px 0 20px; color: #62586b; }
+    #view { width: 90%; max-width: 820px; height: 460px; margin: 20px auto; border-radius: 20px; overflow: hidden; background: #fff; }
+    button { padding: 10px 20px; margin: 5px; border: 1px solid #bcb1b6; border-radius: 10px; background: #fff; color: inherit; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .panel { width: 90%; max-width: 820px; margin: 16px auto; padding: 16px; background: #f6f1ee; border-radius: 16px; }
+    .panel h2, .panel h3 { margin: 6px 0 12px; }
+    .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; text-align: left; }
+    .control { display: grid; gap: 6px; padding: 9px; border-radius: 10px; background: #fff; }
+    .control label { display: flex; justify-content: space-between; gap: 12px; }
+    .control input[type="range"] { width: 100%; }
+    select { padding: 5px; }
+    summary { cursor: pointer; font-weight: bold; text-align: left; }
+    .test-body { padding-top: 14px; }
+    #webcam { width: 320px; max-width: 90%; transform: scaleX(-1); border-radius: 12px; }
+    #status, #poseStatus { min-height: 1.3em; }
   </style>
-
   <script type="importmap">
   {
     "imports": {
@@ -38,516 +34,254 @@
   }
   </script>
 </head>
-
 <body>
   <h1>Who Controls Whom?</h1>
-  <p>Day 01｜貓咪角色測試</p>
-
+  <p class="subtitle">Day 06｜程式整理與角色測試</p>
   <div id="view"></div>
 
-  <button id="idle">待機</button>
-  <button id="eat">吃飯</button>
+  <section class="panel">
+    <h2>動畫測試</h2>
+    <button id="idle" type="button">待機</button>
+    <button id="eat" type="button">吃飯</button>
+    <p id="status" role="status">正在載入貓咪…</p>
+  </section>
 
-<h3>Day 04｜骨架控制測試</h3>
+  <section class="panel">
+    <details open>
+      <summary>骨架控制測試（開發用，展覽時可收起）</summary>
+      <div class="test-body">
+        <div class="test-grid">
+          <div class="control">
+            <label for="headSlider">頭部 <output id="headValue">0.00</output></label>
+            <input id="headSlider" type="range" min="-0.35" max="0.35" step="0.01" value="0">
+            <label for="headAxis">旋轉軸</label>
+            <select id="headAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
+          </div>
+          <div class="control">
+            <label for="leftSlider">左前爪 <output id="leftValue">0.00</output></label>
+            <input id="leftSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0">
+            <label for="leftAxis">旋轉軸</label>
+            <select id="leftAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
+          </div>
+          <div class="control">
+            <label for="rightSlider">右前爪 <output id="rightValue">0.00</output></label>
+            <input id="rightSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0">
+            <label for="rightAxis">旋轉軸</label>
+            <select id="rightAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
+          </div>
+          <div class="control">
+            <label for="tailSlider">尾巴 <output id="tailValue">0.00</output></label>
+            <input id="tailSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0">
+            <label for="tailAxis">旋轉軸</label>
+            <select id="tailAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
 
-<div>
-  <label>
-    頭部：
-    <input id="headSlider"
-           type="range"
-           min="-0.35" max="0.35"
-           step="0.01" value="0">
-           <span id="headValue">0.00</span>
-  </label>
-</div>
-
-<div>
-  <label>
-    左前爪：
-    <input id="leftSlider"
-           type="range"
-           min="-0.5" max="0.5"
-           step="0.01" value="0">
-           <span id="leftValue">0.00</span>
-  </label>
-</div>
-
-<div>
-  <label>
-    右前爪：
-    <input id="rightSlider"
-           type="range"
-           min="-0.5" max="0.5"
-           step="0.01" value="0">
-            <span id="rightValue">0.00</span>
-  </label>
-</div>
-
-<div>
-  <label>
-    尾巴：
-    <input id="tailSlider"
-           type="range"
-           min="-0.5" max="0.5"
-           step="0.01" value="0">
-    <span id="tailValue">0.00</span>
-  </label>
-</div>
-
-
-<h4>骨架旋轉軸測試</h4>
-
-<div>
-  頭部旋轉軸：
-  <select id="headAxis">
-    <option value="x">X 軸</option>
-    <option value="y" selected>Y 軸</option>
-    <option value="z">Z 軸</option>
-  </select>
-</div>
-
-<div>
-  左前爪旋轉軸：
-  <select id="leftAxis">
-    <option value="x" selected>X 軸</option>
-    <option value="y">Y 軸</option>
-    <option value="z">Z 軸</option>
-  </select>
-</div>
-
-<div>
-  右前爪旋轉軸：
-  <select id="rightAxis">
-    <option value="x" selected>X 軸</option>
-    <option value="y">Y 軸</option>
-    <option value="z">Z 軸</option>
-  </select>
-</div>
-
-
-<div>
-  尾巴旋轉軸：
-  <select id="tailAxis">
-    <option value="x">X 軸</option>
-    <option value="y" selected>Y 軸</option>
-    <option value="z">Z 軸</option>
-  </select>
-</div>
-
-
-
-
-<label>
-  <input id="cameraMode" type="checkbox">
-  使用攝影機控制骨架
-</label>
- 
-<p id="poseDebug">頭部角度：尚未偵測</p>
-  <p id="status">正在載入貓咪...</p>
-
-<h2>攝影機動作測試</h2>
-
-<button id="startCamera">開啟攝影機</button>
-<button id="stopCamera">關閉攝影機</button>
-
-<div>
-  <video
-    id="webcam"
-    autoplay
-    muted
-    playsinline
-    style="width: 320px; max-width: 90%; transform: scaleX(-1);">
-  </video>
-</div>
-
-<p id="poseStatus">尚未開啟攝影機</p>
-
+  <section class="panel">
+    <h2>攝影機動作測試</h2>
+    <label><input id="cameraMode" type="checkbox"> 使用攝影機控制骨架</label>
+    <p id="poseDebug">頭部角度：尚未偵測</p>
+    <button id="startCamera" type="button">開啟攝影機</button>
+    <button id="stopCamera" type="button">關閉攝影機</button>
+    <div><video id="webcam" autoplay muted playsinline></video></div>
+    <p id="poseStatus" role="status">尚未開啟攝影機</p>
+  </section>
 
   <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    const view = document.getElementById('view');
-    const status = document.getElementById('status');
-
-    // 1. 建立場景
+    // 01｜設定、畫面與基本場景
+    const MODEL_PATH = './assets/animal_cat_test_v2.glb';
+    const BONE_NAMES = {
+      head: 'HEAD_CTRL',
+      left: 'PAW_L_CTRL',
+      right: 'PAW_R_CTRL',
+      tail: 'TAIL_CTRL'
+    };
+    const PARTS = Object.keys(BONE_NAMES);
+    const byId = (id) => document.getElementById(id);
+    const view = byId('view');
+    const status = byId('status');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#ffffff');
-
-    // 2. 建立攝影機與渲染器
     const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1000);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     view.appendChild(renderer.domElement);
-
-    // 3. 加入燈光
     scene.add(new THREE.HemisphereLight(0xffffff, 0xb5a7a0, 2));
-
     const light = new THREE.DirectionalLight(0xffffff, 2);
     light.position.set(3, 5, 4);
     scene.add(light);
-
-    // 4. 允許滑鼠旋轉視角
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    const catRoot = new THREE.Group();
+    scene.add(catRoot);
 
+    // 02｜角色骨架、控制資料
+    const bones = { head: null, left: null, right: null, tail: null };
+    const boneRest = {};
+    const manualPose = { head: 0, left: 0, right: 0, tail: 0 };
+    const currentPose = { head: 0, left: 0, right: 0, tail: 0 };
+    const cameraPose = { headTilt: 0, leftRaised: false, rightRaised: false };
+    const boneAxes = { head: 'y', left: 'y', right: 'y', tail: 'y' };
+    const axes = {
+      x: new THREE.Vector3(1, 0, 0),
+      y: new THREE.Vector3(0, 1, 0),
+      z: new THREE.Vector3(0, 0, 1)
+    };
+    const poseSettings = {
+      headMax: 0.26, pawMax: 0.43,
+      headSign: 1, leftSign: -1, rightSign: -1
+    };
+    let cameraMode = false;
     let mixer = null;
     let clips = [];
     let activeAction = null;
 
+    // 03｜手動滑桿與旋轉軸（統一處理四組控制）
+    for (const key of PARTS) {
+      byId(`${key}Slider`).addEventListener('input', (event) => {
+        manualPose[key] = Number(event.target.value);
+        byId(`${key}Value`).textContent = manualPose[key].toFixed(2);
+      });
+      byId(`${key}Axis`).addEventListener('change', (event) => {
+        boneAxes[key] = event.target.value;
+        console.log(`${key} 使用 ${boneAxes[key]} 軸`);
+      });
+    }
 
-const bones = {
-  head: null,
-  left: null,
-  right: null,
-  tail: null
-};
+    // 04｜接收 camera.js 的姿態辨識結果
+    byId('cameraMode').addEventListener('change', (event) => {
+      cameraMode = event.target.checked;
+      console.log('目前控制模式：', cameraMode ? '攝影機控制' : '手動滑桿');
+    });
+    window.addEventListener('viewerPose', (event) => {
+      const data = event.detail || {};
+      cameraPose.leftRaised = Boolean(data.leftRaised);
+      cameraPose.rightRaised = Boolean(data.rightRaised);
+      cameraPose.headTilt = Number(data.headTilt) || 0;
+      byId('poseDebug').textContent =
+        `頭部角度：${cameraPose.headTilt.toFixed(3)} ｜左手：${cameraPose.leftRaised} ｜右手：${cameraPose.rightRaised}`;
+    });
 
-
-// 記錄骨架原始旋轉
-const boneRest = {};
-
-// 手動拉桿的目標角度
-const manualPose = {
-  head: 0,
-  left: 0,
-  right: 0,
-  tail: 0
-};
-
-// 畫面目前的角度
-const currentPose = {
-  head: 0,
-  left: 0,
-  right: 0,
-  tail: 0
-};
-
-// 攝影機送來的資料
-const cameraPose = {
-  headTilt: 0,
-  leftRaised: false,
-  rightRaised: false
-};
-let cameraMode = false
-
-
-// 骨架局部旋轉軸：先測試，之後確認
-const boneAxes = {
-  head: 'y',
-  left: 'y',
-  right: 'y',
-  tail: 'y'
-};
-
-const poseSettings = {
-  headMax: 0.26,
-  pawMax: 0.43,
-  headSign: 1,
-  leftSign: -1,
-  rightSign: -1
-};
-
-
-
-const axes = {
-  x: new THREE.Vector3(1, 0, 0),
-  y: new THREE.Vector3(0, 1, 0),
-  z: new THREE.Vector3(0, 0, 1)
-};
-
-    const catRoot = new THREE.Group();
-    scene.add(catRoot);
-
-    // 5. 載入貓咪模型
-    const loader = new GLTFLoader();
-
-
-    
-window.addEventListener('viewerPose', (event) => {
-
-  cameraPose.leftRaised =
-    Boolean(event.detail.leftRaised);
-
-  cameraPose.rightRaised =
-    Boolean(event.detail.rightRaised);
-
-  cameraPose.headTilt =
-    Number(event.detail.headTilt) || 0;
-
-  // 顯示攝影機辨識數值
-  document.getElementById('poseDebug').textContent =
-    '頭部角度：' + cameraPose.headTilt.toFixed(3) +
-    ' ｜左手：' + cameraPose.leftRaised +
-    ' ｜右手：' + cameraPose.rightRaised;
-});
-
-
-
-
-document.getElementById('headSlider')
-  .addEventListener('input', (event) => {
-    manualPose.head = Number(event.target.value);
-
-    document.getElementById('headValue').textContent =
-      manualPose.head.toFixed(2);
-  });
-
-document.getElementById('leftSlider')
-  .addEventListener('input', (event) => {
-    manualPose.left = Number(event.target.value);
-
-    document.getElementById('leftValue').textContent =
-      manualPose.left.toFixed(2);
-  });
-
-document.getElementById('rightSlider')
-  .addEventListener('input', (event) => {
-    manualPose.right = Number(event.target.value);
-
-    document.getElementById('rightValue').textContent =
-      manualPose.right.toFixed(2);
-  });
-
-document.getElementById('tailSlider')
-  .addEventListener('input', (event) => {
-    manualPose.tail = Number(event.target.value);
-
-    document.getElementById('tailValue').textContent =
-      manualPose.tail.toFixed(2);
-  });
-
-
-document.getElementById('cameraMode')
-  .addEventListener('change', (event) => {
-
-    cameraMode = event.target.checked;
-
-    console.log(
-      '目前控制模式：',
-      cameraMode ? '攝影機控制' : '手動拉桿'
-    );
-  });
-
-
-  for (const key of ['head', 'left', 'right', 'tail']) {
-
-  const select = document.getElementById(key + 'Axis');
-
-  select.addEventListener('change', () => {
-    boneAxes[key] = select.value;
-
-    console.log(key + ' 使用 ' + select.value + ' 軸');
-  });
-}
-
-
-
-    loader.load('./assets/animal_cat_test_v2.glb', (gltf) => {
+    // 05｜讀取 GLB，並查找已測試成功的四根控制骨
+    new GLTFLoader().load(MODEL_PATH, (gltf) => {
       const cat = gltf.scene;
       catRoot.add(cat);
-      
-  // 指定要控制的三個骨架
-  bones.head = cat.getObjectByName('HEAD_CTRL');
-  bones.left = cat.getObjectByName('PAW_L_CTRL');
-  bones.right = cat.getObjectByName('PAW_R_CTRL');
-  bones.tail = cat.getObjectByName('TAIL_CTRL');
-
-  // 保存每個骨架的原始旋轉
-  for (const key of Object.keys(bones)) {
-    if (bones[key]) {
-      boneRest[key] = bones[key].quaternion.clone();
-    } else {
-      console.warn('找不到骨架：', key);
-    }
-  }
-
-  console.log('Day 04 骨架：', bones);
-
-      const boneNames = [];
-
-      cat.traverse((object) => {
-        if (object.isBone) {
-          boneNames.push(object.name);
+      for (const key of PARTS) {
+        bones[key] = cat.getObjectByName(BONE_NAMES[key]);
+        if (bones[key] && bones[key].isBone) {
+          boneRest[key] = bones[key].quaternion.clone();
+        } else {
+          console.warn(`找不到骨架：${BONE_NAMES[key]}`);
+          bones[key] = null;
         }
-      });
+      }
+      const boneNames = [];
+      cat.traverse((object) => { if (object.isBone) boneNames.push(object.name); });
+      console.log('模型骨架清單：', boneNames);
 
-  console.log('貓咪骨架數量：', boneNames.length);
-  console.table(boneNames);
-      // 自動將模型置中
       const box = new THREE.Box3().setFromObject(cat);
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
       cat.position.sub(center);
-
       const d = Math.max(size.length(), 0.5);
       camera.position.set(d * 0.5, d * 0.3, d * 1.5);
       camera.lookAt(0, 0, 0);
       controls.target.set(0, 0, 0);
       controls.update();
 
-      // 讀取模型內建動畫
       mixer = new THREE.AnimationMixer(cat);
       clips = gltf.animations;
-
-
-    mixer.addEventListener('finished', (event) => {
-    const finishedName = event.action.getClip().name.toLowerCase();
-
-    if (event.action === activeAction && finishedName.includes('eat')) {
-        playAnimation('idle');
-    }
-    });
-
-
-
-      console.log('貓咪動畫清單：', clips.map(c => c.name));
-      status.textContent = '貓咪載入成功！可以測試動作。';
-
-      playAnimation('idle');
-
+      console.log('貓咪動畫清單：', clips.map((clip) => clip.name));
+      mixer.addEventListener('finished', (event) => {
+        if (event.action === activeAction && event.action.getClip().name.toLowerCase().includes('eat')) {
+          playAnimation('idle');
+        }
+      });
+      status.textContent = '貓咪載入成功，可以測試動作。';
+      if (clips.some((clip) => clip.name.toLowerCase().includes('idle'))) playAnimation('idle');
     }, undefined, (error) => {
-      console.error(error);
-      status.textContent = '載入失敗，請檢查 animal_cat.glb 的位置。';
+      console.error('GLB 載入失敗：', error);
+      status.textContent = `載入失敗，請檢查 ${MODEL_PATH} 是否存在。`;
     });
 
-    // 6. 切換動畫
-    
-function playAnimation(name) {
-  if (!mixer) return;
+    // 06｜GLB 原有的待機與吃飯動畫
+    function playAnimation(name) {
+      if (!mixer) return;
+      const clip = clips.find((item) => item.name.toLowerCase() === name)
+        || clips.find((item) => item.name.toLowerCase().includes(name));
+      if (!clip) {
+        status.textContent = `找不到動畫：${name}（請檢查 Console 動畫清單）`;
+        return;
+      }
+      const nextAction = mixer.clipAction(clip);
+      if (activeAction === nextAction && nextAction.isRunning()) return;
+      nextAction.reset();
+      if (name === 'idle') {
+        nextAction.setLoop(THREE.LoopRepeat, Infinity);
+        nextAction.clampWhenFinished = false;
+      } else {
+        nextAction.setLoop(THREE.LoopOnce, 1);
+        nextAction.clampWhenFinished = true;
+      }
+      nextAction.play();
+      if (activeAction && activeAction !== nextAction) {
+        activeAction.fadeOut(0.25);
+        nextAction.fadeIn(0.25);
+      }
+      activeAction = nextAction;
+      status.textContent = `正在播放：${clip.name}`;
+    }
+    byId('idle').addEventListener('click', () => playAnimation('idle'));
+    byId('eat').addEventListener('click', () => playAnimation('eat'));
 
-  // 尋找模型中的動畫
-  const clip = clips.find(c => c.name.toLowerCase() === name)
-    || clips.find(c => c.name.toLowerCase().includes(name));
+    // 07｜集中計算骨架的目標角度；之後正式互動也在這裡整合
+    function getPoseTargets() {
+      const cameraHead = THREE.MathUtils.clamp(cameraPose.headTilt / 0.15, -1, 1);
+      return {
+        head: cameraMode ? cameraHead * poseSettings.headMax * poseSettings.headSign : manualPose.head,
+        left: cameraMode ? (cameraPose.leftRaised ? poseSettings.pawMax * poseSettings.leftSign : 0) : manualPose.left,
+        right: cameraMode ? (cameraPose.rightRaised ? poseSettings.pawMax * poseSettings.rightSign : 0) : manualPose.right,
+        tail: manualPose.tail
+      };
+    }
 
-  if (!clip) {
-    status.textContent = '找不到動畫：' + name;
-    return;
-  }
-
-  const nextAction = mixer.clipAction(clip);
-
-  // 如果同一個動畫正在播放，就不要重複啟動
-  if (activeAction === nextAction && nextAction.isRunning()) {
-    return;
-  }
-
-  nextAction.reset();
-
-  if (name === 'idle') {
-    // 待機：持續循環
-    nextAction.setLoop(THREE.LoopRepeat, Infinity);
-    nextAction.clampWhenFinished = false;
-  } else {
-    // 其他動作：只播放一次
-    nextAction.setLoop(THREE.LoopOnce, 1);
-    nextAction.clampWhenFinished = true;
-  }
-
-  nextAction.play();
-
-  // 讓兩段動畫柔和銜接
-  if (activeAction && activeAction !== nextAction) {
-    activeAction.fadeOut(0.25);
-    nextAction.fadeIn(0.25);
-  }
-
-  activeAction = nextAction;
-  status.textContent = '正在播放：' + clip.name;
-}
-
-
-    document.getElementById('idle').onclick = () => playAnimation('idle');
-    document.getElementById('eat').onclick = () => playAnimation('eat');
-
-    // 7. 持續更新畫面
+    // 08｜動畫更新與繪製
     const timer = new THREE.Timer();
     timer.connect(document);
+    function animate() {
+      requestAnimationFrame(animate);
+      timer.update();
+      const delta = Math.min(timer.getDelta(), 0.05);
 
-    
-function animate() {
-  requestAnimationFrame(animate);
-
-  timer.update();
-  const delta = Math.min(timer.getDelta(), 0.05);
-
-  // 1. 還原上次的額外骨架旋轉
-  for (const key of Object.keys(bones)) {
-    const bone = bones[key];
-
-    if (bone && boneRest[key]) {
-      bone.quaternion.copy(boneRest[key]);
+      // 與原版相同：先恢復骨骼初始旋轉，再讓 GLB 動畫更新，最後疊加滑桿/攝影機角度。
+      for (const key of PARTS) {
+        if (bones[key] && boneRest[key]) bones[key].quaternion.copy(boneRest[key]);
+      }
+      if (mixer) mixer.update(delta);
+      const targets = getPoseTargets();
+      for (const key of PARTS) {
+        const bone = bones[key];
+        if (!bone) continue;
+        currentPose[key] = THREE.MathUtils.damp(currentPose[key], targets[key], 8, delta);
+        bone.rotateOnAxis(axes[boneAxes[key]], currentPose[key]);
+      }
+      controls.update();
+      renderer.render(scene, camera);
     }
-  }
-
-  // 2. 更新原本的待機／吃飯動畫
-  if (mixer) mixer.update(delta);
-
-  // 3. 決定這次要用拉桿還是攝影機
-  
-  // 將攝影機頭部傾斜值轉成 -1 到 1
-  const cameraHead = THREE.MathUtils.clamp(
-    cameraPose.headTilt / 0.15,
-    -1,
-    1
-  );
-
-  // 套用 Day 04 校正的骨架角度
-  
-const targets = {
-  head: cameraMode
-    ? cameraHead * poseSettings.headMax * poseSettings.headSign
-    : manualPose.head,
-
-  left: cameraMode
-    ? (cameraPose.leftRaised
-        ? poseSettings.pawMax * poseSettings.leftSign
-        : 0)
-    : manualPose.left,
-
-  right: cameraMode
-    ? (cameraPose.rightRaised
-        ? poseSettings.pawMax * poseSettings.rightSign
-        : 0)
-    : manualPose.right,
-
-  tail: manualPose.tail
-};
-
-
-
-  // 4. 平滑地更新骨架角度
-  for (const key of Object.keys(bones)) {
-    const bone = bones[key];
-    if (!bone) continue;
-
-    currentPose[key] = THREE.MathUtils.damp(
-      currentPose[key],
-      targets[key],
-      8,
-      delta
-    );
-
-    bone.rotateOnAxis(
-      axes[boneAxes[key]],
-      currentPose[key]
-    );
-  }
-
-  controls.update();
-  renderer.render(scene, camera);
-}
-
-
     function resize() {
-      const w = view.clientWidth;
-      const h = view.clientHeight;
-      camera.aspect = w / h;
+      const width = Math.max(1, view.clientWidth);
+      const height = Math.max(1, view.clientHeight);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(width, height);
     }
-
     window.addEventListener('resize', resize);
     resize();
     animate();

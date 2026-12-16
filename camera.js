@@ -1,151 +1,142 @@
-
 import {
   FilesetResolver,
   PoseLandmarker
 } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs';
 
+// 01｜攝影機與 MediaPipe 變數
 const video = document.getElementById('webcam');
 const poseStatus = document.getElementById('poseStatus');
 const startButton = document.getElementById('startCamera');
 const stopButton = document.getElementById('stopCamera');
-
+const cameraModeInput = document.getElementById('cameraMode');
 let detector = null;
 let cameraStream = null;
 let tracking = false;
 let lastCheck = 0;
+let frameId = null;
+let session = 0;
 
+function sendNeutralPose() {
+  window.dispatchEvent(new CustomEvent('viewerPose', {
+    detail: { leftRaised: false, rightRaised: false, headTilt: 0 }
+  }));
+}
+
+// 02｜啟動攝影機（僅允許一條辨識迴圈）
 async function startCamera() {
+  if (tracking || startButton.disabled) return;
+  const mySession = ++session;
   startButton.disabled = true;
-  poseStatus.textContent = '正在載入人體辨識模型...';
+  poseStatus.textContent = '正在載入人體辨識模型…';
 
   try {
-    // 1. 載入 MediaPipe
     if (!detector) {
       const vision = await FilesetResolver.forVisionTasks(
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
       );
-
       detector = await PoseLandmarker.createFromOptions(vision, {
         baseOptions: {
-          modelAssetPath:
-            'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
           delegate: 'CPU'
         },
         runningMode: 'VIDEO',
         numPoses: 1
       });
     }
+    if (mySession !== session) return;
 
-    // 2. 開啟攝影機
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: false
-    });
-
-    video.srcObject = cameraStream;
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    if (mySession !== session) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    cameraStream = stream;
+    video.srcObject = stream;
     await video.play();
+    if (mySession !== session) return;
 
     tracking = true;
+    lastCheck = 0;
     poseStatus.textContent = '正在辨識，請試著舉手';
     detectPose();
-
   } catch (error) {
-    console.error(error);
-    poseStatus.textContent = '啟動失敗，請查看 Console';
-    startButton.disabled = false;
+    if (mySession !== session) return;
+    console.error('攝影機啟動失敗：', error);
     stopCamera();
+    poseStatus.textContent = '啟動失敗，請確認攝影機權限與 Console 訊息';
+  } finally {
+    if (mySession === session && !tracking) startButton.disabled = false;
   }
 }
 
+// 03｜每 100 毫秒辨識一次，其他影格仍維持畫面更新
 function detectPose() {
   if (!tracking) return;
-
   const now = performance.now();
-
-  // 每100毫秒辨識一次，降低負擔
   if (video.readyState >= 2 && now - lastCheck >= 100) {
     lastCheck = now;
+    try {
+      const result = detector.detectForVideo(video, now);
+      const points = result.landmarks?.[0];
+      if (points) {
+        const leftShoulder = points[11];
+        const rightShoulder = points[12];
+        const leftWrist = points[15];
+        const rightWrist = points[16];
+        const leftRaised = leftWrist.y < leftShoulder.y - 0.05;
+        const rightRaised = rightWrist.y < rightShoulder.y - 0.05;
 
-    const result = detector.detectForVideo(video, now);
-    const points = result.landmarks[0];
-
-    if (points) {
-      // 人體姿態關鍵點編號
-      const leftShoulder = points[11];
-      const rightShoulder = points[12];
-      const leftWrist = points[15];
-      const rightWrist = points[16];
-
-      // 畫面中 y 越小，代表位置越高
-      const leftRaised =leftWrist.y < leftShoulder.y - 0.05;
-
-      const rightRaised =rightWrist.y < rightShoulder.y - 0.05;
-
-// Day 04：偵測頭部傾斜
-
-// MediaPipe 的左右耳關鍵點
-const leftEar = points[7];
-const rightEar = points[8];
-
-let headTilt = 0;
-
-if (leftEar && rightEar) {
-
-  // 計算兩耳的水平與垂直距離
-  const dx = Math.abs(rightEar.x - leftEar.x);
-  const dy = rightEar.y - leftEar.y;
-
-  // 避免距離過小造成不穩定
-  if (dx > 0.035) {
-    headTilt = Math.atan2(dy, dx);
-  }
-
-  // 將角度限制在 -0.3 到 +0.3
-  headTilt = Math.max(-0.3, Math.min(0.3, headTilt));
-}
-
-
-      window.dispatchEvent(new CustomEvent('viewerPose', {
-        detail: {
-          leftRaised: leftRaised,
-          rightRaised: rightRaised,
-          headTilt: headTilt
+        const leftEar = points[7];
+        const rightEar = points[8];
+        let headTilt = 0;
+        if (leftEar && rightEar) {
+          const dx = Math.abs(rightEar.x - leftEar.x);
+          const dy = rightEar.y - leftEar.y;
+          if (dx > 0.035) headTilt = Math.atan2(dy, dx);
+          headTilt = Math.max(-0.3, Math.min(0.3, headTilt));
         }
-      }));
 
-      if (leftRaised || rightRaised) {
-        poseStatus.textContent = '偵測到舉手！';
+        window.dispatchEvent(new CustomEvent('viewerPose', {
+          detail: { leftRaised, rightRaised, headTilt }
+        }));
+        poseStatus.textContent = leftRaised || rightRaised
+          ? '偵測到舉手！'
+          : '已偵測到人體，請試著舉手';
       } else {
-        poseStatus.textContent = '已偵測到人體，請試著舉手';
+        sendNeutralPose();
+        poseStatus.textContent = '尚未偵測到人體';
       }
-
-    } else {
-      poseStatus.textContent = '尚未偵測到人體';
-      window.dispatchEvent(new CustomEvent('viewerPose', {
-      detail: {
-        leftRaised: false,
-        rightRaised: false,
-        headTilt: 0
-      }
-    }));
+    } catch (error) {
+      console.error('姿態辨識錯誤：', error);
+      sendNeutralPose();
+      poseStatus.textContent = '辨識發生錯誤，請查看 Console';
+      stopCamera();
+      return;
     }
   }
-
-  requestAnimationFrame(detectPose);
+  frameId = requestAnimationFrame(detectPose);
 }
 
+// 04｜停止辨識，並清除上一次的姿態
 function stopCamera() {
+  session += 1;
   tracking = false;
-
+  if (frameId !== null) {
+    cancelAnimationFrame(frameId);
+    frameId = null;
+  }
   if (cameraStream) {
-    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream.getTracks().forEach((track) => track.stop());
     cameraStream = null;
   }
-
   video.srcObject = null;
   startButton.disabled = false;
+  cameraModeInput.checked = false;
+  cameraModeInput.dispatchEvent(new Event('change'));
+  sendNeutralPose();
   poseStatus.textContent = '攝影機已關閉';
 }
 
 startButton.addEventListener('click', startCamera);
 stopButton.addEventListener('click', stopCamera);
+window.addEventListener('pagehide', stopCamera);
