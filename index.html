@@ -36,8 +36,15 @@
 </head>
 <body>
   <h1>Who Controls Whom?</h1>
-  <p class="subtitle">Day 06｜程式整理與角色測試</p>
+  <p class="subtitle">Day 06｜摸頭互動與角色測試</p>
   <div id="view"></div>
+
+  <!-- 摸頭互動：由學生練習的 button 與 click 事件整合 -->
+  <section class="panel">
+    <h2>和貓咪互動</h2>
+    <button id="pet" type="button" disabled>摸摸牠</button>
+    <p id="petStatus">正在等待貓咪載入…</p>
+  </section>
 
   <section class="panel">
     <h2>動畫測試</h2>
@@ -143,6 +150,45 @@
     let clips = [];
     let activeAction = null;
 
+    // 03｜摸頭互動：Step 1～Step 10-J
+    // 按鈕、布林狀態、開始時間與三階段角度由學生練習完成。
+    // 整合修正：將 // 後的指令改為真正的程式，並保留其餘骨架控制。
+    let isPetting = false;
+    let petStartTime = 0;
+    let petHeadAngle = 0;
+    const petButton = document.getElementById('pet');
+    const petStatus = document.getElementById('petStatus');
+
+    petButton.addEventListener('click', () => {
+      if (!isPetting && bones.head) {
+        isPetting = true;
+        petStartTime = performance.now();
+        petHeadAngle = 0;
+        petStatus.textContent = '正在摸頭…';
+        console.log('開始摸頭：', isPetting);
+      }
+    });
+
+    function updatePetAnimation() {
+      if (!isPetting) return;
+
+      const elapsedSeconds = (performance.now() - petStartTime) / 1000;
+
+      // V02：學生練習的加速節奏：0.35 秒歪頭、1.1 秒前保持、1.8 秒回正。
+      if (elapsedSeconds < 0.35) {
+        petHeadAngle = 0.25 * elapsedSeconds / 0.35;
+      } else if (elapsedSeconds < 1.1) {
+        petHeadAngle = 0.25;
+      } else if (elapsedSeconds < 1.8) {
+        petHeadAngle = 0.25 * (1 - (elapsedSeconds - 1.1) / 0.7);
+      } else {
+        petHeadAngle = 0;
+        isPetting = false;
+        petStatus.textContent = '摸頭結束，可以再次摸摸牠。';
+        console.log('摸頭結束');
+      }
+    }
+
     // 03｜手動滑桿與旋轉軸（統一處理四組控制）
     for (const key of PARTS) {
       byId(`${key}Slider`).addEventListener('input', (event) => {
@@ -205,10 +251,15 @@
         }
       });
       status.textContent = '貓咪載入成功，可以測試動作。';
+      petButton.disabled = !bones.head;
+      petStatus.textContent = bones.head
+        ? '貓咪準備好了，可以摸摸牠。'
+        : '找不到 HEAD_CTRL，無法執行摸頭。';
       if (clips.some((clip) => clip.name.toLowerCase().includes('idle'))) playAnimation('idle');
     }, undefined, (error) => {
       console.error('GLB 載入失敗：', error);
       status.textContent = `載入失敗，請檢查 ${MODEL_PATH} 是否存在。`;
+      petStatus.textContent = '模型載入失敗，無法執行摸頭。';
     });
 
     // 06｜GLB 原有的待機與吃飯動畫
@@ -245,7 +296,12 @@
     function getPoseTargets() {
       const cameraHead = THREE.MathUtils.clamp(cameraPose.headTilt / 0.15, -1, 1);
       return {
-        head: cameraMode ? cameraHead * poseSettings.headMax * poseSettings.headSign : manualPose.head,
+        // 摸頭 > 攝影機 > 手動滑桿；沿用學生 Step 10-J 的判斷
+        head: isPetting
+          ? petHeadAngle
+          : (cameraMode
+              ? cameraHead * poseSettings.headMax * poseSettings.headSign
+              : manualPose.head),
         left: cameraMode ? (cameraPose.leftRaised ? poseSettings.pawMax * poseSettings.leftSign : 0) : manualPose.left,
         right: cameraMode ? (cameraPose.rightRaised ? poseSettings.pawMax * poseSettings.rightSign : 0) : manualPose.right,
         tail: manualPose.tail
@@ -265,6 +321,9 @@
         if (bones[key] && boneRest[key]) bones[key].quaternion.copy(boneRest[key]);
       }
       if (mixer) mixer.update(delta);
+
+      // Step 10-J：必須先更新摸頭角度，再計算 targets。
+      updatePetAnimation();
       const targets = getPoseTargets();
       for (const key of PARTS) {
         const bone = bones[key];
