@@ -1,7 +1,7 @@
 import {
   FilesetResolver,
   PoseLandmarker
-} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs';
+} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/vision_bundle.mjs';
 
 // 01｜攝影機與 MediaPipe 變數
 const video = document.getElementById('webcam');
@@ -15,6 +15,7 @@ let tracking = false;
 let lastCheck = 0;
 let frameId = null;
 let session = 0;
+let startStage = '尚未開始';
 
 function sendNeutralPose() {
   window.dispatchEvent(new CustomEvent('viewerPose', {
@@ -25,15 +26,47 @@ function sendNeutralPose() {
 // 02｜啟動攝影機（僅允許一條辨識迴圈）
 async function startCamera() {
   if (tracking || startButton.disabled) return;
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+    video.srcObject = null;
+  }
   const mySession = ++session;
   startButton.disabled = true;
-  poseStatus.textContent = '正在載入人體辨識模型…';
+  startStage = '檢查安全環境';
+  poseStatus.textContent = '正在確認攝影機環境…';
 
   try {
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      throw new Error('此頁面無法使用攝影機 API。請用 VS Code Live Server，以 http://localhost 或 http://127.0.0.1 開啟，避免直接開啟 file:// 檔案。');
+    }
+
+    // 先開啟攝影機，避免載入 MediaPipe 失敗時連預覽畫面都無法顯示。
+    startStage = '取得攝影機權限';
+    poseStatus.textContent = '請允許瀏覽器使用攝影機…';
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    if (mySession !== session) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    cameraStream = stream;
+    video.srcObject = stream;
+    startStage = '啟動攝影機預覽';
+    await video.play();
+    if (mySession !== session) return;
+
+    // 視訊可先預覽，姿態模型初始化成功後才啟用骨架控制。
+    poseStatus.textContent = '攝影機畫面已開啟，正在載入姿態辨識模型…';
+
     if (!detector) {
+      startStage = '下載 MediaPipe WASM';
+      poseStatus.textContent = '攝影機已開啟，正在下載姿態辨識程式…';
       const vision = await FilesetResolver.forVisionTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm'
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm'
       );
+      if (mySession !== session) return;
+      startStage = '建立姿態模型';
+      poseStatus.textContent = '攝影機已開啟，正在初始化姿態辨識模型…';
       detector = await PoseLandmarker.createFromOptions(vision, {
         baseOptions: {
           modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
@@ -44,26 +77,32 @@ async function startCamera() {
       });
     }
     if (mySession !== session) return;
-
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    if (mySession !== session) {
-      stream.getTracks().forEach((track) => track.stop());
-      return;
-    }
-    cameraStream = stream;
-    video.srcObject = stream;
-    await video.play();
-    if (mySession !== session) return;
-
+    startStage = '姿態辨識啟動成功';
+    cameraModeInput.checked = true;
+    cameraModeInput.dispatchEvent(new Event('change'));
     tracking = true;
     lastCheck = 0;
-    poseStatus.textContent = '正在辨識，請試著舉手';
+    poseStatus.textContent = '姿態辨識已啟動，請試著舉手';
     detectPose();
   } catch (error) {
     if (mySession !== session) return;
-    console.error('攝影機啟動失敗：', error);
-    stopCamera();
-    poseStatus.textContent = '啟動失敗，請確認攝影機權限與 Console 訊息';
+    console.error('攝影機/姿態模型啟動失敗，階段：' + startStage, error, error?.stack);
+    const message = error?.name === 'NotAllowedError'
+      ? '攝影機權限被拒絕：請點網址列左側的網站權限圖示，允許攝影機後重試。'
+      : error?.name === 'NotFoundError'
+        ? '找不到可用的攝影機：請檢查裝置是否連接。'
+        : error?.name === 'NotReadableError'
+          ? '攝影機被其他應用程式占用，請先關閉其他程式後重試。'
+          : '攝影機/姿態模型啟動失敗：' + (error?.message || String(error));
+    const previewActive = Boolean(cameraStream?.getVideoTracks().some(track => track.readyState === 'live'));
+    // MediaPipe 無法載入時保留攝影機預覽，以便區分權限問題與模型問題。
+    if (!previewActive) {
+      stopCamera();
+    } else {
+      cameraModeInput.checked = false;
+      cameraModeInput.dispatchEvent(new Event('change'));
+    }
+    poseStatus.textContent = `失敗階段：${startStage}。${message}` + (previewActive ? '（攝影機畫面仍可使用；姿態辨識尚未啟動。）' : '');
   } finally {
     if (mySession === session && !tracking) startButton.disabled = false;
   }

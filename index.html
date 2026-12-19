@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Who Controls Whom?｜Day 06 整理版</title>
+  <title>Who Controls Whom?｜摸頭 V02 ＋ 吃飯 V02（修正）</title>
   <style>
     :root { color-scheme: light; font-family: Arial, "Noto Sans TC", sans-serif; }
     * { box-sizing: border-box; }
@@ -36,20 +36,31 @@
 </head>
 <body>
   <h1>Who Controls Whom?</h1>
-  <p class="subtitle">Day 06｜摸頭互動與角色測試</p>
+  <p class="subtitle">Day 07｜摸頭 V02 ＋ 吃飯 V02（修正）</p>
   <div id="view"></div>
 
   <!-- 摸頭互動：由學生練習的 button 與 click 事件整合 -->
   <section class="panel">
     <h2>和貓咪互動</h2>
     <button id="pet" type="button" disabled>摸摸牠</button>
+    <button id="eat" type="button" disabled>餵牠吃東西</button>
     <p id="petStatus">正在等待貓咪載入…</p>
+    <p id="eatStatus">正在等待貓咪載入…</p>
+    <details class="bowl-controls"><summary>食物碗位置微調（測試用）</summary>
+      <p>位置使用模型尺寸的比例調整。建議先按「餵牠吃東西」，再拖動滑桿。</p>
+      <div class="test-grid">
+        <div class="control"><label for="bowlX">左右 X <output id="bowlXValue">0.00</output></label><input id="bowlX" type="range" min="-1" max="1" step="0.05" value="0"></div>
+        <div class="control"><label for="bowlY">上下 Y <output id="bowlYValue">0.00</output></label><input id="bowlY" type="range" min="-1" max="1" step="0.05" value="0"></div>
+        <div class="control"><label for="bowlZ">前後 Z <output id="bowlZValue">0.00</output></label><input id="bowlZ" type="range" min="-1" max="1" step="0.05" value="0"></div>
+      </div>
+      <button id="resetBowl" type="button">重設食物碗位置</button>
+      <p id="bowlPosition" aria-live="polite">模型載入後可調整。</p>
+    </details>
   </section>
 
   <section class="panel">
     <h2>動畫測試</h2>
     <button id="idle" type="button">待機</button>
-    <button id="eat" type="button">吃飯</button>
     <p id="status" role="status">正在載入貓咪…</p>
   </section>
 
@@ -95,6 +106,7 @@
     <button id="stopCamera" type="button">關閉攝影機</button>
     <div><video id="webcam" autoplay muted playsinline></video></div>
     <p id="poseStatus" role="status">尚未開啟攝影機</p>
+    <p style="font-size:0.85em;color:#62586b">請透過 VS Code Live Server（localhost / 127.0.0.1）開啟，允許瀏覽器使用攝影機；姿態模型載入成功後會自動切換到攝影機控制；若失敗，請記下失敗階段。</p>
   </section>
 
   <script type="module">
@@ -160,7 +172,7 @@
     const petStatus = document.getElementById('petStatus');
 
     petButton.addEventListener('click', () => {
-      if (!isPetting && bones.head) {
+      if (!isPetting && !isEating && bones.head) {
         isPetting = true;
         petStartTime = performance.now();
         petHeadAngle = 0;
@@ -186,6 +198,103 @@
         isPetting = false;
         petStatus.textContent = '摸頭結束，可以再次摸摸牠。';
         console.log('摸頭結束');
+      }
+    }
+
+    // 吃飯互動：學生 Step 2～7 練習整合（保留原本摸頭功能）
+    let isEating = false;
+    let eatStartTime = 0;
+    let eatHeadAngle = 0;
+    const eatButton = byId('eat');
+    const eatStatus = byId('eatStatus');
+
+    // 食物碗底座、碗沿、十四顆飼料
+    const bowlGeometry = new THREE.CylinderGeometry(0.45, 0.35, 0.15, 32);
+    const bowlMaterial = new THREE.MeshStandardMaterial({ color: 0xffc8c8 });
+    const foodBowl = new THREE.Mesh(bowlGeometry, bowlMaterial);
+    const rimGeometry = new THREE.TorusGeometry(0.4, 0.05, 12, 48);
+    const bowlRim = new THREE.Mesh(rimGeometry, bowlMaterial);
+    bowlRim.rotation.x = Math.PI / 2;
+    bowlRim.position.y = 0.075;
+    foodBowl.add(bowlRim);
+
+    const foodGeometry = new THREE.SphereGeometry(0.06, 8, 6);
+    const foodMaterial = new THREE.MeshStandardMaterial({ color: 0x9b704d });
+    // 14 顆：外圈 10 顆、內圈 4 顆，避免隨機重疊造成看起來太少。
+    for (let i = 0; i < 14; i++) {
+      const foodPiece = new THREE.Mesh(foodGeometry, foodMaterial);
+      const outer = i < 10;
+      const index = outer ? i : i - 10;
+      const count = outer ? 10 : 4;
+      const radius = outer ? 0.24 : 0.085;
+      const angle = index / count * Math.PI * 2 + (outer ? 0 : Math.PI / 4);
+      const x = Math.cos(angle) * radius;
+      const z = Math.sin(angle) * radius;
+      foodPiece.position.set(x, 0.14, z);
+      foodBowl.add(foodPiece);
+    }
+    foodBowl.visible = false;
+    scene.add(foodBowl);
+
+    // 食物碗位置：預設值由模型外框算出，另外提供可調整的局部偏移量。
+    const bowlBasePosition = new THREE.Vector3();
+    const bowlOffset = { x: 0, y: 0, z: 0 };
+    const bowlDimensions = new THREE.Vector3(1, 1, 1);
+    let bowlReady = false;
+    function updateBowlPosition() {
+      if (!bowlReady) return;
+      foodBowl.position.set(
+        bowlBasePosition.x + bowlOffset.x * bowlDimensions.x,
+        bowlBasePosition.y + bowlOffset.y * bowlDimensions.y,
+        bowlBasePosition.z + bowlOffset.z * bowlDimensions.z
+      );
+      byId('bowlPosition').textContent =
+        `食物碗座標 X ${foodBowl.position.x.toFixed(2)}、Y ${foodBowl.position.y.toFixed(2)}、Z ${foodBowl.position.z.toFixed(2)}；偏移值：${bowlOffset.x.toFixed(2)}, ${bowlOffset.y.toFixed(2)}, ${bowlOffset.z.toFixed(2)}`;
+    }
+    for (const axis of ['x', 'y', 'z']) {
+      const id = 'bowl' + axis.toUpperCase();
+      byId(id).addEventListener('input', (event) => {
+        bowlOffset[axis] = Number(event.target.value);
+        byId(id + 'Value').textContent = bowlOffset[axis].toFixed(2);
+        updateBowlPosition();
+      });
+    }
+    byId('resetBowl').addEventListener('click', () => {
+      for (const axis of ['x', 'y', 'z']) {
+        bowlOffset[axis] = 0;
+        const id = 'bowl' + axis.toUpperCase();
+        byId(id).value = '0';
+        byId(id + 'Value').textContent = '0.00';
+      }
+      updateBowlPosition();
+    });
+
+    eatButton.addEventListener('click', () => {
+      if (!isEating && !isPetting && bones.head) {
+        isEating = true;
+        eatStartTime = performance.now();
+        eatHeadAngle = 0;
+        foodBowl.visible = isEating;
+        eatStatus.textContent = '正在吃東西…';
+        console.log('開始吃飯：', isEating);
+      }
+    });
+
+    function updateEatAnimation() {
+      if (!isEating) return;
+      const elapsedSeconds = (performance.now() - eatStartTime) / 1000;
+      if (elapsedSeconds < 0.6) {
+        eatHeadAngle = 0.15 * elapsedSeconds / 0.6;
+      } else if (elapsedSeconds < 2.2) {
+        eatHeadAngle = 0.15;
+      } else if (elapsedSeconds < 3) {
+        eatHeadAngle = 0.15 * (1 - (elapsedSeconds - 2.2) / 0.8);
+      } else {
+        eatHeadAngle = 0;
+        isEating = false;
+        foodBowl.visible = isEating;
+        eatStatus.textContent = '吃飯結束，可以再次餵食。';
+        console.log('吃飯結束');
       }
     }
 
@@ -242,6 +351,22 @@
       controls.target.set(0, 0, 0);
       controls.update();
 
+      // 用模型實際尺寸放置碗：比貓咪腳底稍高、靠近畫面前方（+Z）。
+      // 若模型朝向與鏡頭不同，請依網頁測試再微調食物碗位置。
+      cat.updateMatrixWorld(true);
+      const centeredBox = new THREE.Box3().setFromObject(cat);
+      const centeredSize = centeredBox.getSize(new THREE.Vector3());
+      const bowlScale = Math.max(0.01, centeredSize.x * 0.27 / 0.45);
+      foodBowl.scale.setScalar(bowlScale);
+      bowlDimensions.copy(centeredSize);
+      bowlBasePosition.set(
+        centeredBox.getCenter(new THREE.Vector3()).x,
+        centeredBox.min.y + 0.075 * bowlScale,
+        centeredBox.max.z + 0.12 * bowlScale
+      );
+      bowlReady = true;
+      updateBowlPosition();
+
       mixer = new THREE.AnimationMixer(cat);
       clips = gltf.animations;
       console.log('貓咪動畫清單：', clips.map((clip) => clip.name));
@@ -252,17 +377,22 @@
       });
       status.textContent = '貓咪載入成功，可以測試動作。';
       petButton.disabled = !bones.head;
+      eatButton.disabled = !bones.head;
       petStatus.textContent = bones.head
         ? '貓咪準備好了，可以摸摸牠。'
         : '找不到 HEAD_CTRL，無法執行摸頭。';
+      eatStatus.textContent = bones.head
+        ? '貓咪準備好了，可以餵牠吃東西。'
+        : '找不到 HEAD_CTRL，無法執行吃飯。';
       if (clips.some((clip) => clip.name.toLowerCase().includes('idle'))) playAnimation('idle');
     }, undefined, (error) => {
       console.error('GLB 載入失敗：', error);
       status.textContent = `載入失敗，請檢查 ${MODEL_PATH} 是否存在。`;
       petStatus.textContent = '模型載入失敗，無法執行摸頭。';
+      eatStatus.textContent = '模型載入失敗，無法執行吃飯。';
     });
 
-    // 06｜GLB 原有的待機與吃飯動畫
+    // 06｜GLB 原有的動畫播放函式（吃飯按鈕改用學生自寫的互動）
     function playAnimation(name) {
       if (!mixer) return;
       const clip = clips.find((item) => item.name.toLowerCase() === name)
@@ -290,16 +420,17 @@
       status.textContent = `正在播放：${clip.name}`;
     }
     byId('idle').addEventListener('click', () => playAnimation('idle'));
-    byId('eat').addEventListener('click', () => playAnimation('eat'));
 
     // 07｜集中計算骨架的目標角度；之後正式互動也在這裡整合
     function getPoseTargets() {
       const cameraHead = THREE.MathUtils.clamp(cameraPose.headTilt / 0.15, -1, 1);
       return {
-        // 摸頭 > 攝影機 > 手動滑桿；沿用學生 Step 10-J 的判斷
-        head: isPetting
-          ? petHeadAngle
-          : (cameraMode
+        // 吃飯 > 摸頭 > 攝影機 > 手動滑桿（吃飯 X 軸，摸頭 Y 軸）
+        head: isEating
+          ? eatHeadAngle
+          : isPetting
+            ? petHeadAngle
+            : (cameraMode
               ? cameraHead * poseSettings.headMax * poseSettings.headSign
               : manualPose.head),
         left: cameraMode ? (cameraPose.leftRaised ? poseSettings.pawMax * poseSettings.leftSign : 0) : manualPose.left,
@@ -309,6 +440,9 @@
     }
 
     // 08｜動畫更新與繪製
+    // 頭部不同軸分別平滑，避免吃飯 X 軸殘餘角度在切換時套用到 Y 軸。
+    const currentHeadAngles = { x: 0, y: 0, z: 0 };
+    const HEAD_DAMP = 12;
     const timer = new THREE.Timer();
     timer.connect(document);
     function animate() {
@@ -322,14 +456,38 @@
       }
       if (mixer) mixer.update(delta);
 
-      // Step 10-J：必須先更新摸頭角度，再計算 targets。
+      // 必須先計算兩種動畫角度，再計算目標角度。
       updatePetAnimation();
+      updateEatAnimation();
       const targets = getPoseTargets();
+
+      // Step 6-C：互動時選擇頭部旋轉軸，一般模式保留原有軸。
+      let headAxis;
+      if (isEating) {
+        headAxis = 'x';
+      } else if (isPetting) {
+        headAxis = 'y';
+      } else {
+        headAxis = boneAxes.head;
+      }
+
       for (const key of PARTS) {
         const bone = bones[key];
         if (!bone) continue;
-        currentPose[key] = THREE.MathUtils.damp(currentPose[key], targets[key], 8, delta);
-        bone.rotateOnAxis(axes[boneAxes[key]], currentPose[key]);
+        if (key === 'head') {
+          // 三個軸各有自己的平滑值，舊軸逐漸衰減到零，避免軸向跳動。
+          for (const axisName of ['x', 'y', 'z']) {
+            const targetAngle = axisName === headAxis ? targets.head : 0;
+            currentHeadAngles[axisName] = THREE.MathUtils.damp(
+              currentHeadAngles[axisName], targetAngle, HEAD_DAMP, delta
+            );
+            bone.rotateOnAxis(axes[axisName], currentHeadAngles[axisName]);
+          }
+          currentPose.head = currentHeadAngles[headAxis];
+        } else {
+          currentPose[key] = THREE.MathUtils.damp(currentPose[key], targets[key], 8, delta);
+          bone.rotateOnAxis(axes[boneAxes[key]], currentPose[key]);
+        }
       }
       controls.update();
       renderer.render(scene, camera);
