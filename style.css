@@ -533,6 +533,7 @@ footer {
     grid-template-rows: repeat(3, 54px);
   }
 }
+
 /* V02｜標題顯示安全區：避免 glyph 描繪範圍被限制 */
 .game-header {
   height: auto !important;
@@ -541,11 +542,13 @@ footer {
   padding: 2px 3px 5px !important;
   flex-shrink: 0;
 }
+
 .brand {
   height: auto !important;
   min-height: max-content !important;
   overflow: visible !important;
 }
+
 .brand h1 {
   display: block;
   font-size: clamp(26px, 2.1vw, 32px) !important;
@@ -558,11 +561,27 @@ footer {
 }
 
 /* 展覽版：外層與場景明確區分；不更動場景背景圖。 */
-html, body { background-color: #D9D0CA; }
-.game-screen { background: transparent; }
+html,
+body {
+  background-color: #D9D0CA;
+}
+
+.game-screen {
+  background: transparent;
+}
+
 /* 展覽版：標題採用正常字框，不使用測試期間的放大行高。 */
-.game-header { min-height: 0 !important; padding: 0 3px !important; overflow: visible !important; }
-.brand h1 { line-height: 1.18 !important; padding: 0 !important; margin: 0 !important; }
+.game-header {
+  min-height: 0 !important;
+  padding: 0 3px !important;
+  overflow: visible !important;
+}
+
+.brand h1 {
+  line-height: 1.18 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
 
 /* Day 12｜正式展覽版：整體填滿並垂直置中 */
 

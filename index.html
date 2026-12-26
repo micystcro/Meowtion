@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,46 +15,72 @@
   }
   </script>
 </head>
+
 <body>
   <main class="game-screen">
     <header class="game-header">
-      <div class="brand"><h1>Who Controls Whom?</h1></div>
+      <div class="brand">
+        <h1>Who Controls Whom?</h1>
+      </div>
     </header>
     <div class="play-layout">
-    <section class="game-scene" id="view" aria-label="貓咪的房間與互動場景">
-      <!-- 2D 地面接觸陰影；不干擾 Three.js 互動 -->
-      <div class="cat-ground-shadow" aria-hidden="true"></div>
-      <p id="interactionMessage" class="speech-bubble" role="status" aria-live="polite">正在等待貓咪載入…</p>
-    </section>
-    <aside class="interaction-sidebar" aria-label="作品互動控制台">
-    <section class="camera-section" aria-label="攝影機互動">
-      <div class="camera-heading"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4H9.5L7.6 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.6z"/><circle cx="12" cy="13" r="3"/></svg><div><h2>用你的動作和貓咪互動</h2><p>開啟攝影機，讓頭部與雙手進入畫面。</p></div></div>
-      <div class="camera-content">
-        <label class="camera-toggle"><input id="cameraMode" type="checkbox"> 使用攝影機控制骨架</label>
-        <div class="camera-actions"><button id="startCamera" type="button">開啟攝影機</button><button id="stopCamera" type="button">關閉攝影機</button></div>
-      </div>
-      <p id="poseStatus" role="status">尚未開啟攝影機</p>
-      <div class="camera-preview"><p class="camera-preview-title">攝影機預覽</p>
-        <video id="webcam" autoplay muted playsinline></video>
-        <p class="camera-tip">請使用 VS Code Live Server（localhost / 127.0.0.1）開啟，允許瀏覽器使用攝影機。</p>
-      </div>
-    </section>
-    <nav class="action-bar" aria-label="和貓咪互動">
-      <button id="pet" class="action-button action-pet" type="button" disabled aria-label="摸摸牠">
-        <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17v-5a2 2 0 0 1 4 0v2-4a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.8-2.4L4.8 16.7a2 2 0 0 1 3.2-2.4L8 15"/><path d="M4 5c0-2.5 3-3 4-1.1C9 2 12 2.5 12 5c0 1.3-1.6 2.8-4 4.5C5.6 7.8 4 6.3 4 5Z"/></svg></span>
-        <span class="action-label">摸摸牠</span>
-      </button>
-      <button id="eat" class="action-button action-eat" type="button" disabled aria-label="餵食">
-        <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 21V3c3 1 4 4 4 7v3h-4v8"/></svg></span>
-        <span class="action-label">餵食</span>
-      </button>
-      <button id="throw" class="action-button action-throw" type="button" disabled aria-label="丟球">
-        <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 4.5c2.5 2.5 5.5 5 9.6 5.8M4.7 17c4-1.8 8.4-2.8 14.1-1.7"/></svg></span>
-        <span class="action-label">丟球</span>
-      </button>
-    </nav>
-    <p class="action-hint" id="actionHint">選擇一個動作，和貓咪一起玩。</p>
-    </aside>
+      <section class="game-scene" id="view" aria-label="貓咪的房間與互動場景">
+        <!-- 2D 地面接觸陰影；不干擾 Three.js 互動 -->
+        <div class="cat-ground-shadow" aria-hidden="true"></div>
+        <p id="interactionMessage" class="speech-bubble" role="status" aria-live="polite">正在等待貓咪載入…</p>
+      </section>
+      <aside class="interaction-sidebar" aria-label="作品互動控制台">
+        <section class="camera-section" aria-label="攝影機互動">
+          <div class="camera-heading"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none"
+              stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4H9.5L7.6 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.6z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <div>
+              <h2>用你的動作和貓咪互動</h2>
+              <p>開啟攝影機，讓頭部與雙手進入畫面。</p>
+            </div>
+          </div>
+          <div class="camera-content">
+            <label class="camera-toggle"><input id="cameraMode" type="checkbox"> 使用攝影機控制骨架</label>
+            <div class="camera-actions"><button id="startCamera" type="button">開啟攝影機</button><button id="stopCamera"
+                type="button">關閉攝影機</button></div>
+          </div>
+          <p id="poseStatus" role="status">尚未開啟攝影機</p>
+          <div class="camera-preview">
+            <p class="camera-preview-title">攝影機預覽</p>
+            <video id="webcam" autoplay muted playsinline></video>
+            <p class="camera-tip">請使用 VS Code Live Server（localhost / 127.0.0.1）開啟，允許瀏覽器使用攝影機。</p>
+          </div>
+        </section>
+        <nav class="action-bar" aria-label="和貓咪互動">
+          <button id="pet" class="action-button action-pet" type="button" disabled aria-label="摸摸牠">
+            <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none"
+                stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M8 17v-5a2 2 0 0 1 4 0v2-4a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.8-2.4L4.8 16.7a2 2 0 0 1 3.2-2.4L8 15" />
+                <path d="M4 5c0-2.5 3-3 4-1.1C9 2 12 2.5 12 5c0 1.3-1.6 2.8-4 4.5C5.6 7.8 4 6.3 4 5Z" />
+              </svg></span>
+            <span class="action-label">摸摸</span>
+          </button>
+          <button id="eat" class="action-button action-eat" type="button" disabled aria-label="餵食">
+            <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none"
+                stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 21V3c3 1 4 4 4 7v3h-4v8" />
+              </svg></span>
+            <span class="action-label">餵食</span>
+          </button>
+          <button id="throw" class="action-button action-throw" type="button" disabled aria-label="丟球">
+            <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none"
+                stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M8 4.5c2.5 2.5 5.5 5 9.6 5.8M4.7 17c4-1.8 8.4-2.8 14.1-1.7" />
+              </svg></span>
+            <span class="action-label">丟球</span>
+          </button>
+        </nav>
+        <p class="action-hint" id="actionHint">選擇一個動作，和貓咪一起玩。</p>
+      </aside>
     </div>
 
   </main>
@@ -102,10 +129,10 @@
     const currentPose = { head: 0, left: 0, right: 0, tail: 0 };
     const cameraPose = { headTilt: 0, leftRaised: false, rightRaised: false };
     // 攝影機控制時，左右前爪向上抬＋稍微前伸的平滑進度
-const cameraPawReach = {
-  left: 0,
-  right: 0
-};
+    const cameraPawReach = {
+      left: 0,
+      right: 0
+    };
     // 相機頭部追蹤使用 Y 軸，抬爪使用位置位移。
     const boneAxes = { head: 'y', left: 'y', right: 'y', tail: 'y' };
     const axes = {
@@ -253,9 +280,9 @@ const cameraPawReach = {
     // Day 09｜狀態文字與按鈕的共用更新函式（學生 Step 1、2）
     const messageElement = byId('interactionMessage');
     function getInteractionMessage() {
-      if (isEating) return '正在享用美味的食物……';
-      if (isPetting) return '好舒服，繼續摸摸！';
-      if (isThrowing) return '那顆球！我想抓住它！';
+      if (isEating) return '好吃好ㄔ';
+      if (isPetting) return '怎麼力道這麼小！看起來是不想摸我><';
+      if (isThrowing) return '跑這麼快要怎麼抓阿^^';
       return '今天想和我玩什麼？';
     }
     function updateInteractionMessage() {
@@ -277,12 +304,12 @@ const cameraPawReach = {
     }
 
     const ballGeometry = new THREE.SphereGeometry(0.18, 32, 24);
-    const ballMaterial = new THREE.MeshStandardMaterial({color: 0xb9a7d0});
+    const ballMaterial = new THREE.MeshStandardMaterial({ color: 0xb9a7d0 });
     const toyBall = new THREE.Mesh(ballGeometry, ballMaterial);
     toyBall.visible = false;
     scene.add(toyBall);
     const ballStart = new THREE.Vector3();
-    const ballGroundY = {value: 0};
+    const ballGroundY = { value: 0 };
     let ballTravelDistance = 1;
     let ballHeightScale = 1;
     const landingTime = (2 + Math.sqrt(4 + 5 * (0.8 - 0.18))) / 2.5;
@@ -439,7 +466,7 @@ const cameraPawReach = {
       foodBowl.position.set(
         centeredBox.getCenter(new THREE.Vector3()).x,
         centeredBox.min.y + 0.075 * bowlScale,
-        centeredBox.max.z -0.05 * bowlScale
+        centeredBox.max.z - 0.05 * bowlScale
       );
       placeToyBall();
 
@@ -493,15 +520,15 @@ const cameraPawReach = {
       return {
         head: isEating ? eatHeadAngle
           : isPetting ? petHeadAngle
-          : isThrowing ? throwHeadAngle
-          : cameraMode ? cameraHead * poseSettings.headMax * poseSettings.headSign : 0,
+            : isThrowing ? throwHeadAngle
+              : cameraMode ? cameraHead * poseSettings.headMax * poseSettings.headSign : 0,
         left: isThrowing ? throwPawAngle * 0.25 : 0,
         right: 0,
         tail: 0
       };
     }
 
-        // 08｜動畫更新與繪製
+    // 08｜動畫更新與繪製
     // 頭部不同軸分別平滑，避免吃飯 X 軸殘餘角度在切換時套用到 Y 軸。
     const currentHeadAngles = { x: 0, y: 0, z: 0 };
     const HEAD_DAMP = 12;
@@ -517,12 +544,12 @@ const cameraPawReach = {
         if (bones[key] && boneRest[key]) bones[key].quaternion.copy(boneRest[key]);
         // V03：每幀恢復前爪原始位置，避免位移逐幀累積。
         if (
-  (key === 'left' || key === 'right') &&
-  bones[key] &&
-  boneRestPosition[key]
-) {
-  bones[key].position.copy(boneRestPosition[key]);
-}
+          (key === 'left' || key === 'right') &&
+          bones[key] &&
+          boneRestPosition[key]
+        ) {
+          bones[key].position.copy(boneRestPosition[key]);
+        }
       }
       if (mixer) mixer.update(delta);
 
@@ -617,4 +644,5 @@ const cameraPawReach = {
   </script>
   <script type="module" src="./camera.js"></script>
 </body>
+
 </html>
