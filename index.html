@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Who Controls Whom?｜展覽雙欄版 V01</title>
-  <link rel="stylesheet" href="./style.css">
+  <title>Who Controls Whom?｜正式展覽版</title>
+  <link rel="stylesheet" href="./style.css?v=20261226-exhibition-clean-v02">
   <script type="importmap">
   {
     "imports": {
@@ -15,16 +15,6 @@
   </script>
 </head>
 <body>
-  <!-- V02: ensure controls stay inside the single right-side panel. -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const sidebar = document.querySelector('.interaction-sidebar');
-      const actions = document.querySelector('.action-bar');
-      const hint = document.querySelector('.action-hint');
-      if (sidebar && actions && actions.parentElement !== sidebar) sidebar.appendChild(actions);
-      if (sidebar && hint && hint.parentElement !== sidebar) sidebar.appendChild(hint);
-    });
-  </script>
   <main class="game-screen">
     <header class="game-header">
       <div class="brand"><h1>Who Controls Whom?</h1></div>
@@ -45,7 +35,6 @@
       <p id="poseStatus" role="status">尚未開啟攝影機</p>
       <div class="camera-preview"><p class="camera-preview-title">攝影機預覽</p>
         <video id="webcam" autoplay muted playsinline></video>
-        <p id="poseDebug">頭部角度：尚未偵測</p>
         <p class="camera-tip">請使用 VS Code Live Server（localhost / 127.0.0.1）開啟，允許瀏覽器使用攝影機。</p>
       </div>
     </section>
@@ -67,66 +56,6 @@
     </aside>
     </div>
 
-    <details class="dev-section"><summary>開發與測試工具（展示時可保持收合）</summary>
-      <div class="dev-inner">
-        <p id="petStatus">正在等待貓咪載入…</p>
-        <p id="eatStatus">正在等待貓咪載入…</p>
-        <p id="throwStatus">正在等待貓咪載入…</p>
-    <div class="scene-adjustment">
-      <label for="framingLift">貓咪在畫面中的上下位置 <output id="framingLiftValue">14%</output></label>
-      <input id="framingLift" type="range" min="-0.35" max="0.8" value="0.14" step="0.01" disabled>
-      <p>向右會讓貓咪、碗和球一起在畫面中下移；這是視覺構圖校準，不改動骨架及物件的世界座標。調好後請記下百分比。</p>
-    </div>
-    <details class="bowl-controls"><summary>食物碗位置微調（測試用）</summary>
-      <p>位置使用模型尺寸的比例調整。建議先按「餵牠吃東西」，再拖動滑桿。</p>
-      <div class="test-grid">
-        <div class="control"><label for="bowlX">左右 X <output id="bowlXValue">0.00</output></label><input id="bowlX" type="range" min="-1" max="1" step="0.05" value="0"></div>
-        <div class="control"><label for="bowlY">上下 Y <output id="bowlYValue">0.00</output></label><input id="bowlY" type="range" min="-1" max="1" step="0.05" value="0"></div>
-        <div class="control"><label for="bowlZ">前後 Z <output id="bowlZValue">0.00</output></label><input id="bowlZ" type="range" min="-1" max="1" step="0.05" value="0"></div>
-      </div>
-      <button id="resetBowl" type="button">重設食物碗位置</button>
-      <p id="bowlPosition" aria-live="polite">模型載入後可調整。</p>
-    </details>
-  <section class="panel">
-    <h2>動畫測試</h2>
-    <button id="idle" type="button">待機</button>
-    <p id="status" role="status">正在載入貓咪…</p>
-  </section>
-  <section class="panel">
-    <details open>
-      <summary>骨架控制測試（開發用，展覽時可收起）</summary>
-      <div class="test-body">
-        <div class="test-grid">
-          <div class="control">
-            <label for="headSlider">頭部 <output id="headValue">0.00</output></label>
-            <input id="headSlider" type="range" min="-0.35" max="0.35" step="0.01" value="0">
-            <label for="headAxis">旋轉軸</label>
-            <select id="headAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
-          </div>
-          <div class="control">
-            <label for="leftSlider">左前爪 <output id="leftValue">0.00</output></label>
-            <input id="leftSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0">
-            <label for="leftAxis">旋轉軸</label>
-            <select id="leftAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
-          </div>
-          <div class="control">
-            <label for="rightSlider">右前爪 <output id="rightValue">0.00</output></label>
-            <input id="rightSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0">
-            <label for="rightAxis">旋轉軸</label>
-            <select id="rightAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
-          </div>
-          <div class="control">
-            <label for="tailSlider">尾巴 <output id="tailValue">0.00</output></label>
-            <input id="tailSlider" type="range" min="-0.5" max="0.5" step="0.01" value="0">
-            <label for="tailAxis">旋轉軸</label>
-            <select id="tailAxis"><option value="x">X 軸</option><option value="y" selected>Y 軸</option><option value="z">Z 軸</option></select>
-          </div>
-        </div>
-      </div>
-    </details>
-  </section>
-      </div>
-    </details>
     <footer>WHO CONTROLS WHOM? · AN INTERACTIVE ARTWORK</footer>
   </main>
   <script type="module">
@@ -145,7 +74,6 @@
     const PARTS = Object.keys(BONE_NAMES);
     const byId = (id) => document.getElementById(id);
     const view = byId('view');
-    const status = byId('status');
     const scene = new THREE.Scene();
     scene.background = null;
     const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1000);
@@ -163,20 +91,8 @@
     controls.enableRotate = false; // 固定展示方向，不允許拖曳旋轉
     controls.enablePan = false; // 禁止拖曳平移
     // Day 11: 只改鏡頭的垂直構圖，不分開移動貓、食物碗與玩具球。
-    const framingLiftInput = byId('framingLift');
-    const framingLiftValue = byId('framingLiftValue');
-    let framingHeight = 1;
-    const DEFAULT_FRAMING_LIFT = 0.14; // 經使用者畫面測試確認
-    let lastFramingLift = DEFAULT_FRAMING_LIFT;
-    framingLiftInput.addEventListener('input', () => {
-      const next = Number(framingLiftInput.value);
-      const shift = (next - lastFramingLift) * framingHeight;
-      camera.position.y += shift;
-      controls.target.y += shift;
-      controls.update();
-      lastFramingLift = next;
-      framingLiftValue.textContent = `${Math.round(next * 100)}%`;
-    });
+    // 展覽校準：保持已驗收的 14% 垂直構圖。
+    const DEFAULT_FRAMING_LIFT = 0.14;
     const catRoot = new THREE.Group();
     scene.add(catRoot);
 
@@ -184,7 +100,6 @@
     const bones = { head: null, left: null, right: null, tail: null };
     const boneRest = {};
     const boneRestPosition = {}; // V03：避免每幀位移累積的前爪初始位置
-    const manualPose = { head: 0, left: 0, right: 0, tail: 0 };
     const currentPose = { head: 0, left: 0, right: 0, tail: 0 };
     const cameraPose = { headTilt: 0, leftRaised: false, rightRaised: false };
     // 攝影機控制時，左右前爪向上抬＋稍微前伸的平滑進度
@@ -192,6 +107,7 @@ const cameraPawReach = {
   left: 0,
   right: 0
 };
+    // 相機頭部追蹤使用 Y 軸，抬爪使用位置位移。
     const boneAxes = { head: 'y', left: 'y', right: 'y', tail: 'y' };
     const axes = {
       x: new THREE.Vector3(1, 0, 0),
@@ -214,14 +130,12 @@ const cameraPawReach = {
     let petStartTime = 0;
     let petHeadAngle = 0;
     const petButton = document.getElementById('pet');
-    const petStatus = document.getElementById('petStatus');
 
     petButton.addEventListener('click', () => {
       if (!isPetting && !isEating && !isThrowing && bones.head) {
         isPetting = true;
         petStartTime = performance.now();
         petHeadAngle = 0;
-        petStatus.textContent = '正在摸頭…';
         updateInteractionUI();
         console.log('開始摸頭：', isPetting);
       }
@@ -250,7 +164,6 @@ const cameraPawReach = {
         // 讓骨骼阻尼確實跟上目標角度，才結束本次互動。
         if (Math.abs(currentHeadAngles.z) < 0.004) {
           isPetting = false;
-          petStatus.textContent = '摸頭結束，可以再次摸摸牠。';
           updateInteractionUI();
           console.log('摸頭 V06 結束');
         }
@@ -262,7 +175,6 @@ const cameraPawReach = {
     let eatStartTime = 0;
     let eatHeadAngle = 0;
     const eatButton = byId('eat');
-    const eatStatus = byId('eatStatus');
 
     // 食物碗底座、碗沿、十四顆飼料
     const bowlGeometry = new THREE.CylinderGeometry(0.45, 0.35, 0.15, 32);
@@ -293,45 +205,12 @@ const cameraPawReach = {
     scene.add(foodBowl);
 
     // 食物碗位置：預設值由模型外框算出，另外提供可調整的局部偏移量。
-    const bowlBasePosition = new THREE.Vector3();
-    const bowlOffset = { x: 0, y: 0, z: 0 };
-    const bowlDimensions = new THREE.Vector3(1, 1, 1);
-    let bowlReady = false;
-    function updateBowlPosition() {
-      if (!bowlReady) return;
-      foodBowl.position.set(
-        bowlBasePosition.x + bowlOffset.x * bowlDimensions.x,
-        bowlBasePosition.y + bowlOffset.y * bowlDimensions.y,
-        bowlBasePosition.z + bowlOffset.z * bowlDimensions.z
-      );
-      byId('bowlPosition').textContent =
-        `食物碗座標 X ${foodBowl.position.x.toFixed(2)}、Y ${foodBowl.position.y.toFixed(2)}、Z ${foodBowl.position.z.toFixed(2)}；偏移值：${bowlOffset.x.toFixed(2)}, ${bowlOffset.y.toFixed(2)}, ${bowlOffset.z.toFixed(2)}`;
-    }
-    for (const axis of ['x', 'y', 'z']) {
-      const id = 'bowl' + axis.toUpperCase();
-      byId(id).addEventListener('input', (event) => {
-        bowlOffset[axis] = Number(event.target.value);
-        byId(id + 'Value').textContent = bowlOffset[axis].toFixed(2);
-        updateBowlPosition();
-      });
-    }
-    byId('resetBowl').addEventListener('click', () => {
-      for (const axis of ['x', 'y', 'z']) {
-        bowlOffset[axis] = 0;
-        const id = 'bowl' + axis.toUpperCase();
-        byId(id).value = '0';
-        byId(id + 'Value').textContent = '0.00';
-      }
-      updateBowlPosition();
-    });
-
     eatButton.addEventListener('click', () => {
       if (!isEating && !isPetting && !isThrowing && bones.head) {
         isEating = true;
         eatStartTime = performance.now();
         eatHeadAngle = 0;
         foodBowl.visible = isEating;
-        eatStatus.textContent = '正在吃東西…';
         updateInteractionUI();
         console.log('開始吃飯：', isEating);
       }
@@ -357,7 +236,6 @@ const cameraPawReach = {
         eatHeadAngle = 0;
         isEating = false;
         foodBowl.visible = false;
-        eatStatus.textContent = '吃飯結束，可以再次餵食。';
         updateInteractionUI();
         console.log('餵食 V02 結束');
       }
@@ -373,7 +251,6 @@ const cameraPawReach = {
     let throwForwardProgress = 0; // V05.1：探身和緩慢回位
     let catHeightForReach = 1; // 載入 GLB 後以模型高度更新
     const throwButton = byId('throw');
-    const throwStatus = byId('throwStatus');
     // Day 09｜狀態文字與按鈕的共用更新函式（學生 Step 1、2）
     const messageElement = byId('interactionMessage');
     function getInteractionMessage() {
@@ -439,7 +316,6 @@ const cameraPawReach = {
         throwForwardProgress = 0;
         toyBall.position.copy(ballStart);
         toyBall.visible = true;
-        throwStatus.textContent = '正在丟球…';
         updateInteractionUI();
         console.log('開始丟球：', isThrowing);
       }
@@ -501,23 +377,10 @@ const cameraPawReach = {
         if (Math.abs(currentHeadAngles.y) < 0.01) {
           toyBall.visible = false;
           isThrowing = false;
-          throwStatus.textContent = '丟球結束，可以再次丟球。';
           updateInteractionUI();
           console.log('丟球 V05.1 結束');
         }
       }
-    }
-
-    // 03｜手動滑桿與旋轉軸（統一處理四組控制）
-    for (const key of PARTS) {
-      byId(`${key}Slider`).addEventListener('input', (event) => {
-        manualPose[key] = Number(event.target.value);
-        byId(`${key}Value`).textContent = manualPose[key].toFixed(2);
-      });
-      byId(`${key}Axis`).addEventListener('change', (event) => {
-        boneAxes[key] = event.target.value;
-        console.log(`${key} 使用 ${boneAxes[key]} 軸`);
-      });
     }
 
     // 04｜接收 camera.js 的姿態辨識結果
@@ -530,8 +393,7 @@ const cameraPawReach = {
       cameraPose.leftRaised = Boolean(data.leftRaised);
       cameraPose.rightRaised = Boolean(data.rightRaised);
       cameraPose.headTilt = Number(data.headTilt) || 0;
-      byId('poseDebug').textContent =
-        `頭部角度：${cameraPose.headTilt.toFixed(3)} ｜左手：${cameraPose.leftRaised} ｜右手：${cameraPose.rightRaised}`;
+
     });
 
     // 05｜讀取 GLB，並查找已測試成功的四根控制骨
@@ -556,8 +418,6 @@ const cameraPawReach = {
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
       catHeightForReach = Math.max(size.y, 0.1);
-      framingHeight = catHeightForReach;
-      framingLiftInput.disabled = false;
       cat.position.sub(center);
       const d = Math.max(size.length(), 0.5);
       camera.position.set(0, d * 0.3, d * 1.5); // 啟動時正面視角
@@ -565,12 +425,9 @@ const cameraPawReach = {
       controls.target.set(0, 0, 0);
       // V02: 以貓咪模型高度為基準，套用已驗收的 14% 畫面向下位移。
       // 相機與 target 同步位移，不會改動貓咪骨架／碗／球的世界座標。
-      const startupLift = DEFAULT_FRAMING_LIFT * framingHeight;
+      const startupLift = DEFAULT_FRAMING_LIFT * catHeightForReach;
       camera.position.y += startupLift;
       controls.target.y += startupLift;
-      framingLiftInput.value = String(DEFAULT_FRAMING_LIFT);
-      framingLiftValue.textContent = `${Math.round(DEFAULT_FRAMING_LIFT * 100)}%`;
-      lastFramingLift = DEFAULT_FRAMING_LIFT;
       controls.update();
 
       // 用模型實際尺寸放置碗：比貓咪腳底稍高、靠近畫面前方（+Z）。
@@ -580,14 +437,11 @@ const cameraPawReach = {
       const centeredSize = centeredBox.getSize(new THREE.Vector3());
       const bowlScale = Math.max(0.01, centeredSize.x * 0.22 / 0.45);
       foodBowl.scale.setScalar(bowlScale);
-      bowlDimensions.copy(centeredSize);
-      bowlBasePosition.set(
+      foodBowl.position.set(
         centeredBox.getCenter(new THREE.Vector3()).x,
         centeredBox.min.y + 0.075 * bowlScale,
         centeredBox.max.z -0.05 * bowlScale
       );
-      bowlReady = true;
-      updateBowlPosition();
       placeToyBall();
 
       mixer = new THREE.AnimationMixer(cat);
@@ -598,24 +452,10 @@ const cameraPawReach = {
           playAnimation('idle');
         }
       });
-      status.textContent = '貓咪載入成功，可以測試動作。';
       updateInteractionUI();
-      petStatus.textContent = bones.head
-        ? '貓咪準備好了，可以摸摸牠。'
-        : '找不到 HEAD_CTRL，無法執行摸頭。';
-      eatStatus.textContent = bones.head
-        ? '貓咪準備好了，可以餵牠吃東西。'
-        : '找不到 HEAD_CTRL，無法執行吃飯。';
-      throwStatus.textContent = bones.head
-        ? '貓咪準備好了，可以丟球。'
-        : '找不到 HEAD_CTRL，無法執行丟球。';
       if (clips.some((clip) => clip.name.toLowerCase().includes('idle'))) playAnimation('idle');
     }, undefined, (error) => {
       console.error('GLB 載入失敗：', error);
-      status.textContent = `載入失敗，請檢查 ${MODEL_PATH} 是否存在。`;
-      petStatus.textContent = '模型載入失敗，無法執行摸頭。';
-      eatStatus.textContent = '模型載入失敗，無法執行吃飯。';
-      throwStatus.textContent = '模型載入失敗，無法執行丟球。';
       messageElement.textContent = '貓咪暫時無法載入，請檢查模型檔案。';
       byId('actionHint').textContent = '請確認 assets/animal_cat_test_v2.glb 已放入專案。';
     });
@@ -626,7 +466,6 @@ const cameraPawReach = {
       const clip = clips.find((item) => item.name.toLowerCase() === name)
         || clips.find((item) => item.name.toLowerCase().includes(name));
       if (!clip) {
-        status.textContent = `找不到動畫：${name}（請檢查 Console 動畫清單）`;
         return;
       }
       const nextAction = mixer.clipAction(clip);
@@ -645,47 +484,25 @@ const cameraPawReach = {
         nextAction.fadeIn(0.25);
       }
       activeAction = nextAction;
-      status.textContent = `正在播放：${clip.name}`;
     }
-    byId('idle').addEventListener('click', () => playAnimation('idle'));
 
     // 07｜集中計算骨架的目標角度；之後正式互動也在這裡整合
     function getPoseTargets() {
-      const handRaised =
-  cameraPose.leftRaised || cameraPose.rightRaised;
-
-const cameraHead = handRaised
-  ? 0
-  : THREE.MathUtils.clamp(
-      cameraPose.headTilt / 0.15,
-      -1,
-      1
-    );
+      // 舉手時頭部保持自然位置；沒有舉手時才允許頭部追蹤。
+      const handsRaised = cameraPose.leftRaised || cameraPose.rightRaised;
+      const cameraHead = handsRaised ? 0 : THREE.MathUtils.clamp(cameraPose.headTilt / 0.15, -1, 1);
       return {
-        // 吃飯 > 摸頭 > 丟球 > 攝影機 > 手動滑桿（吃飯 X 軸，摸頭/丟球 Y 軸）
-        head: isEating
-          ? eatHeadAngle
-          : isPetting
-            ? petHeadAngle
-            : isThrowing
-              ? throwHeadAngle
-              : (cameraMode
-                ? cameraHead * poseSettings.headMax * poseSettings.headSign
-                : manualPose.head),
-        left: isThrowing
-  ? throwPawAngle * 0.25
-  : cameraMode
-    ? 0
-    : manualPose.left,
-
-right: cameraMode
-  ? 0
-  : manualPose.right,
-        tail: manualPose.tail
+        head: isEating ? eatHeadAngle
+          : isPetting ? petHeadAngle
+          : isThrowing ? throwHeadAngle
+          : cameraMode ? cameraHead * poseSettings.headMax * poseSettings.headSign : 0,
+        left: isThrowing ? throwPawAngle * 0.25 : 0,
+        right: 0,
+        tail: 0
       };
     }
 
-    // 08｜動畫更新與繪製
+        // 08｜動畫更新與繪製
     // 頭部不同軸分別平滑，避免吃飯 X 軸殘餘角度在切換時套用到 Y 軸。
     const currentHeadAngles = { x: 0, y: 0, z: 0 };
     const HEAD_DAMP = 12;
