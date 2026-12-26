@@ -197,6 +197,31 @@ button:disabled {
   gap: 8px;
 }
 
+/* V03｜攝影機控制按鈕：修復清理版遺漏的基本樣式 */
+.camera-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: 0 2px 8px #74616b09;
+  transition: background .16s ease, border-color .16s ease;
+}
+
+.camera-actions button:focus-visible {
+  outline: 2px solid #817982;
+  outline-offset: 2px;
+}
+
 .camera-actions button:hover {
   background: #f4efec;
 }
@@ -338,7 +363,7 @@ footer {
   }
 
   .interaction-sidebar {
-    padding: 12px 22px;
+    padding: 18px 22px;
     gap: 8px;
   }
 
@@ -533,8 +558,56 @@ footer {
 }
 
 /* 展覽版：外層與場景明確區分；不更動場景背景圖。 */
-html, body { background-color: #D5DDE2; }
+html, body { background-color: #D9D0CA; }
 .game-screen { background: transparent; }
 /* 展覽版：標題採用正常字框，不使用測試期間的放大行高。 */
 .game-header { min-height: 0 !important; padding: 0 3px !important; overflow: visible !important; }
 .brand h1 { line-height: 1.18 !important; padding: 0 !important; margin: 0 !important; }
+
+/* Day 12｜正式展覽版：整體填滿並垂直置中 */
+
+@media (min-width: 1001px) {
+
+  /* 整個網站的外框 */
+  .game-screen {
+    width: min(calc(100% - 64px), 1450px);
+    max-width: 1450px;
+    min-height: calc(100dvh - 122px);
+
+    margin: 0 auto;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    box-sizing: border-box;
+  }
+
+  /* 左右雙欄 */
+  .play-layout {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+  }
+
+  /* 主標題與房間的間距 */
+  .game-header {
+    margin-bottom: 12px;
+  }
+
+  /* 房間維持 16:9 */
+  .game-scene {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* 正式展覽版｜主標題往下移 */
+@media (min-width: 1001px) {
+  .game-header {
+    position: relative;
+    top: 16px;
+    z-index: 1;
+  }
+}
