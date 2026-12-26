@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Who Controls Whom?｜Day 11 Layout Refactor V01</title>
+  <title>Who Controls Whom?｜Day 11 Front View + Pet V06</title>
   <link rel="stylesheet" href="./style.css">
   <script type="importmap">
   {
@@ -21,6 +21,8 @@
     </header>
     <div class="play-layout">
     <section class="game-scene" id="view" aria-label="貓咪的房間與互動場景">
+      <!-- 2D 地面接觸陰影；不干擾 Three.js 互動 -->
+      <div class="cat-ground-shadow" aria-hidden="true"></div>
       <p id="interactionMessage" class="speech-bubble" role="status" aria-live="polite">正在等待貓咪載入…</p>
     </section>
     <section class="camera-section" aria-label="攝影機互動">
@@ -40,7 +42,7 @@
     <nav class="action-bar" aria-label="和貓咪互動">
       <button id="pet" class="action-button action-pet" type="button" disabled aria-label="摸摸牠">
         <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 17v-5a2 2 0 0 1 4 0v2-4a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.8-2.4L4.8 16.7a2 2 0 0 1 3.2-2.4L8 15"/><path d="M4 5c0-2.5 3-3 4-1.1C9 2 12 2.5 12 5c0 1.3-1.6 2.8-4 4.5C5.6 7.8 4 6.3 4 5Z"/></svg></span>
-        <span class="action-label">摸摸牠</span>
+        <span class="action-label">摸摸</span>
       </button>
       <button id="eat" class="action-button action-eat" type="button" disabled aria-label="餵食">
         <span class="action-icon"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 21V3c3 1 4 4 4 7v3h-4v8"/></svg></span>
@@ -145,12 +147,14 @@
     scene.add(light);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.enableZoom = false; // Day 11 V02: 禁止滑鼠滾輪及觸控縮放 3D 鏡頭
+    controls.enableZoom = false; // 禁止滾輪縮放
+    controls.enableRotate = false; // 固定展示方向，不允許拖曳旋轉
+    controls.enablePan = false; // 禁止拖曳平移
     // Day 11: 只改鏡頭的垂直構圖，不分開移動貓、食物碗與玩具球。
     const framingLiftInput = byId('framingLift');
     const framingLiftValue = byId('framingLiftValue');
     let framingHeight = 1;
-    const DEFAULT_FRAMING_LIFT = 0.14; // 經使用者畫面測試確認
+    const DEFAULT_FRAMING_LIFT = 0.11; // 經使用者畫面測試確認
     let lastFramingLift = DEFAULT_FRAMING_LIFT;
     framingLiftInput.addEventListener('input', () => {
       const next = Number(framingLiftInput.value);
@@ -206,26 +210,46 @@
       }
     });
 
-    function updatePetAnimation() {
-      if (!isPetting) return;
+    
+function updatePetAnimation() {
+  if (!isPetting) return;
 
-      const elapsedSeconds = (performance.now() - petStartTime) / 1000;
+  const t = (performance.now() - petStartTime) / 1000;
 
-      // V02：學生練習的加速節奏：0.35 秒歪頭、1.1 秒前保持、1.8 秒回正。
-      if (elapsedSeconds < 0.35) {
-        petHeadAngle = 0.25 * elapsedSeconds / 0.35;
-      } else if (elapsedSeconds < 1.1) {
-        petHeadAngle = 0.25;
-      } else if (elapsedSeconds < 1.8) {
-        petHeadAngle = 0.25 * (1 - (elapsedSeconds - 1.1) / 0.7);
-      } else {
-        petHeadAngle = 0;
-        isPetting = false;
-        petStatus.textContent = '摸頭結束，可以再次摸摸牠。';
-        updateInteractionUI();
-        console.log('摸頭結束');
-      }
+  const totalTime = 1.9;
+  const maxAngle = 0.13;
+
+  // 進度限制在 0～1
+  const p = THREE.MathUtils.clamp(t / totalTime, 0, 1);
+
+  // 一個連續的歪頭與回正動作
+  // 前段比較積極，後段自然放慢
+  const peak = Math.pow(Math.sin(Math.PI * p), 1.25);
+
+  // 一次小幅蹭頭，幅度逐漸消失
+  const rub =
+    0.012 *
+    Math.sin(3 * Math.PI * p) *
+    Math.sin(Math.PI * p);
+
+  petHeadAngle = maxAngle * peak + rub;
+
+  if (t >= totalTime) {
+    petHeadAngle = 0;
+
+    // 等頭部實際接近正面才結束
+    if (Math.abs(currentHeadAngles.z) < 0.004) {
+      isPetting = false;
+
+      petStatus.textContent =
+        '摸頭結束，可以再次摸摸牠。';
+
+      updateInteractionUI();
+      console.log('摸頭 V08 結束');
     }
+  }
+}
+
 
     // 吃飯互動：學生 Step 2～7 練習整合（保留原本摸頭功能）
     let isEating = false;
@@ -307,24 +331,58 @@
       }
     });
 
-    function updateEatAnimation() {
-      if (!isEating) return;
-      const elapsedSeconds = (performance.now() - eatStartTime) / 1000;
-      if (elapsedSeconds < 0.6) {
-        eatHeadAngle = 0.15 * elapsedSeconds / 0.6;
-      } else if (elapsedSeconds < 2.2) {
-        eatHeadAngle = 0.15;
-      } else if (elapsedSeconds < 3) {
-        eatHeadAngle = 0.15 * (1 - (elapsedSeconds - 2.2) / 0.8);
-      } else {
-        eatHeadAngle = 0;
-        isEating = false;
-        foodBowl.visible = isEating;
-        eatStatus.textContent = '吃飯結束，可以再次餵食。';
-        updateInteractionUI();
-        console.log('吃飯結束');
-      }
-    }
+    
+function updateEatAnimation() {
+  if (!isEating) return;
+
+  const t = (performance.now() - eatStartTime) / 1000;
+
+  // 平滑加速與減速
+  function smooth(p) {
+    p = THREE.MathUtils.clamp(p, 0, 1);
+    return p * p * (3 - 2 * p);
+  }
+
+  const downAngle = 0.15;
+
+  if (t < 0.8) {
+    // ① 0～0.8 秒：慢慢低頭靠近食物
+    const p = smooth(t / 0.8);
+    eatHeadAngle = downAngle * p;
+
+  } else if (t < 2.7) {
+    // ② 0.8～2.7 秒：低頭吃東西
+    const p = (t - 0.8) / 1.9;
+
+    // 小幅度、有節奏的咀嚼動作
+    // 頭部角度最多只變化約 0.012 rad
+    const chew =
+      0.012 *
+      Math.sin(p * Math.PI * 6) *
+      Math.sin(p * Math.PI);
+
+    eatHeadAngle = downAngle + chew;
+
+  } else if (t < 3.6) {
+    // ③ 2.7～3.6 秒：自然抬頭
+    const p = smooth((t - 2.7) / 0.9);
+    eatHeadAngle = downAngle * (1 - p);
+
+  } else {
+    // ④ 餵食結束
+    eatHeadAngle = 0;
+    isEating = false;
+
+    foodBowl.visible = false;
+
+    eatStatus.textContent =
+      '吃飯結束，可以再次餵食。';
+
+    updateInteractionUI();
+    console.log('餵食 V02 結束');
+  }
+}
+
 
     // Day 08｜丟球：學生撰寫的狀態、開始時間、拋物線與三階段動畫。
     // 座標對照模型尺寸，避免世界座標與角色比例不同時穿地。
@@ -333,6 +391,7 @@
     let throwHeadAngle = 0;
     let throwPawAngle = 0; // 保留原本的伸爪旋轉曲線
     let throwPawReach = 0; // V03：伸爪進度 0～1，控制前爪向前、向上移動
+    let throwForwardProgress = 0;
     let catHeightForReach = 1; // 載入 GLB 後以模型高度更新
     const throwButton = byId('throw');
     const throwStatus = byId('throwStatus');
@@ -398,6 +457,7 @@
         throwHeadAngle = 0;
         throwPawAngle = 0;
         throwPawReach = 0;
+        throwForwardProgress = 0;
         toyBall.position.copy(ballStart);
         toyBall.visible = true;
         throwStatus.textContent = '正在丟球…';
@@ -406,59 +466,95 @@
       }
     });
 
-    function updateThrowAnimation() {
-      if (!isThrowing) return;
-      const elapsedSeconds = (performance.now() - throwStartTime) / 1000;
+    
+function updateThrowAnimation() {
+  if (!isThrowing) return;
 
-      // Step 6-D：頭部反應，獨立於球體飛行條件。
-      if (elapsedSeconds < 0.4) {
-        throwHeadAngle = 0.18 * elapsedSeconds / 0.4;
-      } else if (elapsedSeconds < 1.5) {
-        throwHeadAngle = 0.18;
-      } else if (elapsedSeconds < 2.4) {
-        throwHeadAngle = 0.18 * (1 - (elapsedSeconds - 1.5) / 0.9);
-      } else {
-        throwHeadAngle = 0;
-      }
+  const t = (performance.now() - throwStartTime) / 1000;
 
-      // Day 08 A：伸前爪抓球（0～0.35 秒伸出、0.35～0.95 秒保持、0.95～1.55 秒收回）。
-      // 方向與相機「抬左手」使用相同的符號及左前爪旋轉軸，保留既有綁骨設定。
-      const pawMaxAngle = poseSettings.pawMax * poseSettings.leftSign * 0.8;
-      if (elapsedSeconds < 0.35) {
-        throwPawAngle = pawMaxAngle * elapsedSeconds / 0.35;
-      } else if (elapsedSeconds < 0.95) {
-        throwPawAngle = pawMaxAngle;
-      } else if (elapsedSeconds < 1.55) {
-        throwPawAngle = pawMaxAngle * (1 - (elapsedSeconds - 0.95) / 0.6);
-      } else {
-        throwPawAngle = 0;
-      }
-      // V03：用相同三階段節奏驅動可見的前爪位移。
-      throwPawReach = Math.abs(throwPawAngle) / Math.abs(pawMaxAngle);
+  
+  // V05：自然轉頭 + 同步探身抬爪
+  function smooth(p) {
+    p = THREE.MathUtils.clamp(p, 0, 1);
+    return p * p * (3 - 2 * p);
+  }
 
-      // Step 5-C：用原先練習的 x(t), y(t) 算軌跡，再縮放到實際貓咪尺寸。
-      if (elapsedSeconds < landingTime) {
-        const x = elapsedSeconds;
-        const y = 0.8 + 2 * elapsedSeconds - 1.25 * elapsedSeconds ** 2;
-        toyBall.position.set(
-          ballStart.x + x / landingTime * ballTravelDistance,
-          ballGroundY.value + (y - 0.18) * ballHeightScale,
-          ballStart.z
-        );
-      } else if (elapsedSeconds < 2.4) {
-        toyBall.position.set(
-          ballStart.x + ballTravelDistance, ballGroundY.value, ballStart.z
-        );
-      } else {
-        toyBall.visible = false;
-        isThrowing = false;
-        throwHeadAngle = 0;
-        throwPawAngle = 0;
-        throwPawReach = 0;
-        throwStatus.textContent = '丟球結束，可以再次丟球。';
-        updateInteractionUI();
-      }
+  // ① 轉頭看球：放慢到 0.65 秒
+  const headAngle = 0.16;
+
+  if (t < 0.65) {
+    throwHeadAngle = headAngle * smooth(t / 0.65);
+  } else if (t < 1.45) {
+    throwHeadAngle = headAngle;
+  } else if (t < 2.65) {
+    throwHeadAngle =
+      headAngle * (1 - smooth((t - 1.45) / 1.2));
+  } else {
+    throwHeadAngle = 0;
+  }
+
+  // ② 身體探前和抬爪：使用同一個動作進度
+  let reach = 0;
+
+  if (t < 0.55) {
+    reach = 0;
+  } else if (t < 1.10) {
+    // 前進、抬爪一起開始
+    reach = smooth((t - 0.55) / 0.55);
+  } else if (t < 2.7) {
+    // 慢慢收爪、回到原位
+    reach = 1 - smooth((t - 1.10) / 1.6);
+  }
+
+  const pawMaxAngle =
+    poseSettings.pawMax * poseSettings.leftSign * 0.8;
+
+  throwPawAngle = pawMaxAngle * reach;
+  throwPawReach = reach;
+
+  // ③ 讓整隻貓咪小幅向前，再回到原位
+  throwForwardProgress = reach;
+
+
+  // ③ 球體：保留原本的拋物線
+  if (t < landingTime) {
+    const x = t;
+    const y = 0.8 + 2 * t - 1.25 * t * t;
+
+    toyBall.position.set(
+      ballStart.x + x / landingTime * ballTravelDistance,
+      ballGroundY.value + (y - 0.18) * ballHeightScale,
+      ballStart.z
+    );
+
+  } else {
+    // 球落地後停在原本終點
+    toyBall.position.set(
+      ballStart.x + ballTravelDistance,
+      ballGroundY.value,
+      ballStart.z
+    );
+  }
+
+  // ④ 等待頭部回正後結束
+  if (t >= 2.85) {
+    throwHeadAngle = 0;
+    throwPawAngle = 0;
+    throwPawReach = 0;
+
+    if (Math.abs(currentHeadAngles.y) < 0.01) {
+      toyBall.visible = false;
+      isThrowing = false;
+
+      throwStatus.textContent =
+        '丟球結束，可以再次丟球。';
+
+      updateInteractionUI();
+      console.log('丟球 V04 結束');
     }
+  }
+}
+
 
     // 03｜手動滑桿與旋轉軸（統一處理四組控制）
     for (const key of PARTS) {
@@ -512,7 +608,7 @@
       framingLiftInput.disabled = false;
       cat.position.sub(center);
       const d = Math.max(size.length(), 0.5);
-      camera.position.set(d * 0.5, d * 0.3, d * 1.5);
+      camera.position.set(0, d * 0.3, d * 1.5); // 啟動時正面視角
       camera.lookAt(0, 0, 0);
       controls.target.set(0, 0, 0);
       // V02: 以貓咪模型高度為基準，套用已驗收的 14% 畫面向下位移。
@@ -648,6 +744,8 @@
       updatePetAnimation();
       updateEatAnimation();
       updateThrowAnimation();
+      catRoot.position.z =
+  catHeightForReach * 0.045 * throwForwardProgress;
       const targets = getPoseTargets();
 
       // Step 6-C：互動時選擇頭部旋轉軸，一般模式保留原有軸。
@@ -655,7 +753,7 @@
       if (isEating) {
         headAxis = 'x';
       } else if (isPetting) {
-        headAxis = 'y';
+        headAxis = 'z';
       } else if (isThrowing) {
         headAxis = 'y';
       } else {
@@ -670,7 +768,7 @@
           for (const axisName of ['x', 'y', 'z']) {
             const targetAngle = axisName === headAxis ? targets.head : 0;
             currentHeadAngles[axisName] = THREE.MathUtils.damp(
-              currentHeadAngles[axisName], targetAngle, HEAD_DAMP, delta
+              currentHeadAngles[axisName], targetAngle, isPetting ? 6 : HEAD_DAMP, delta
             );
             bone.rotateOnAxis(axes[axisName], currentHeadAngles[axisName]);
           }
