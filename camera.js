@@ -135,8 +135,10 @@ function detectPose() {
           headTilt = Math.max(-0.3, Math.min(0.3, headTilt));
         }
 
+        // 舉手偵測時忽略臉部遮擋造成的頭部角度誤判。
+        const safeHeadTilt = (leftRaised || rightRaised) ? 0 : headTilt;
         window.dispatchEvent(new CustomEvent('viewerPose', {
-          detail: { leftRaised, rightRaised, headTilt }
+          detail: { leftRaised, rightRaised, headTilt: safeHeadTilt }
         }));
         poseStatus.textContent = leftRaised || rightRaised
           ? '偵測到舉手！'

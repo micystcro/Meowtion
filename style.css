@@ -1,113 +1,174 @@
-:root { color-scheme: light; font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f5eee8; color: #504758; }
-    button { font: inherit; cursor: pointer; }
-    button:disabled { opacity: .52; cursor: not-allowed; filter: saturate(.65); }
-    .game-screen { display: flex; flex-direction: column; gap: 16px; width: min(calc(100% - 32px), 1100px); margin: 0 auto; padding: 20px 0 36px; }
-    .game-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 7px; }
-    .brand-kicker { color: #a28c9e; font-size: 10px; font-weight: 700; letter-spacing: .20em; }
-    .brand h1 { font-size: clamp(21px, 3vw, 30px); line-height: 1.2; margin: 4px 0 0; letter-spacing: -.025em; }
-    .header-note { color: #837482; font-size: 12px; white-space: nowrap; }
-    .game-scene { width: 100%; height: clamp(320px, 68dvh, 760px); position: relative; background-color: #eadfd5; background-image: url('./assets/room_background.png'); background-size: 100% 100%; background-position: center center; background-repeat: no-repeat; overflow: hidden; isolation: isolate; border-radius: 22px; box-shadow: 0 12px 36px #74616b1c; }
-    .game-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-    .speech-bubble { position: absolute; z-index: 10; top: 20px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); box-sizing: border-box; text-align: center; margin: 0; padding: 12px 20px; border: 1px solid #e7d9e1; border-radius: 20px; background: #fffaf5ed; color: #67566d; font-size: clamp(13px, 1.55vw, 17px); font-weight: 600; box-shadow: 0 8px 22px #55435616; pointer-events: none; }
-    .scene-corner-label { position: absolute; z-index: 2; left: 18px; bottom: 16px; background: #fff9f2c9; color: #887789; font-size: 10px; letter-spacing: .13em; padding: 7px 11px; border-radius: 999px; pointer-events: none; }
-    .action-bar { display: flex; justify-content: center; gap: 20px; align-items: stretch; }
-    .action-button { border: 1px solid #e7dce0; background: #fffaf6; border-radius: 19px; min-width: 120px; flex: 0 1 190px; padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 7px; color: #62566b; font-weight: 700; box-shadow: 0 5px 14px #6757660b; transition: transform .18s, box-shadow .18s, opacity .18s; }
-    .action-button:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 9px 24px #67576626; }
-    .action-button:not(:disabled):active { transform: translateY(1px) scale(.98); }
-    .action-icon { width: 51px; height: 51px; display: grid; place-items: center; border-radius: 50%; background: #ebdce9; }
-    .action-eat .action-icon { background: #ecdfcc; }
-    .action-throw .action-icon { background: #dbe7ed; }
-    .action-label { font-size: 14px; }
-    .action-hint { text-align: center; margin: -7px 0 0; font-size: 12px; color: #8d8090; }
-    .camera-section { padding: 16px 20px; background: #fffaf5; border: 1px solid #eadfe2; border-radius: 18px; }
-    .camera-heading { display: flex; gap: 12px; align-items: center; }
-    .camera-heading svg { color: #918097; flex-shrink: 0; }
-    .camera-heading h2 { margin: 0 0 3px; font-size: 15px; }
-    .camera-heading p { margin: 0; font-size: 12px; color: #817483; }
-    .camera-content { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; }
-    .camera-toggle { font-size: 13px; display: flex; gap: 7px; align-items: center; }
-    .camera-actions { display: flex; gap: 8px; }
-    .camera-actions button, .dev-section button { border: 1px solid #d7c8d4; border-radius: 10px; background: white; color: inherit; padding: 8px 12px; }
-    #poseStatus { font-size: 12px; color: #827584; margin: 12px 0 0; }
-    .camera-preview { margin-top: 12px; }
-    .camera-tip, #poseDebug { font-size: 12px; color: #756979; }
-    #webcam { width: 300px; max-width: 100%; display: block; margin: 14px 0; transform: scaleX(-1); border-radius: 12px; }
-    details summary { cursor: pointer; font-weight: 600; }
-    .camera-preview summary, .dev-section summary { font-size: 12px; color: #857589; }
-    .dev-section { border-radius: 14px; padding: 12px 16px; background: #f0e9e5; }
-    .dev-inner { margin-top: 12px; }
-    .panel { padding: 14px; margin: 10px 0; background: #f9f5f2; border-radius: 12px; }
-    .panel h2, .panel h3 { margin: 4px 0 10px; font-size: 16px; }
-    .test-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(205px,1fr)); gap: 12px; text-align: left; }
-    .control { display: grid; gap: 6px; padding: 9px; border-radius: 10px; background: white; }
-    .control label { display: flex; justify-content: space-between; gap: 12px; }
-    .control input[type=range] { width: 100%; }
-    select { padding: 5px; }
-    .test-body { padding-top: 14px; }
-    footer { color: #a999a6; font-size: 10px; letter-spacing: .1em; text-align: center; }
-    @media (max-width: 600px) {
-      .game-screen { gap: 12px; width: min(calc(100% - 20px),1100px); padding-top: 13px; }
-      .header-note { display: none; }
-      .game-scene { height: clamp(320px, 58dvh, 620px); border-radius: 16px; background-position: 50% center; }
-      .speech-bubble { top: 12px; padding: 10px 13px; width: max-content; }
-      .action-bar { gap: 8px; }
-      .action-button { min-width: 0; padding: 10px 4px; border-radius: 14px; }
-      .action-icon { width: 44px; height: 44px; }
-      .action-label { font-size: 12px; }
-      .camera-section { padding: 14px; }
-    }
-    @media (prefers-reduced-motion: reduce) { .action-button { transition: none; } }
-
-    /* Day 11: 展示畫面與攝影機並排。保持 Figma 1920×1080 底圖比例。 */
-    .game-screen { max-width: 1460px; width: min(calc(100% - 36px), 1460px); }
-    .play-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(246px, 278px); align-items: start; gap: 16px; }
-    .game-scene { aspect-ratio: 16 / 9; height: auto; min-height: 0; background-size: 100% 100%; }
-    .camera-section { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-    .camera-heading { align-items: flex-start; }
-    .camera-heading svg { width: 24px; height: 24px; }
-    .camera-content { margin-top: 0; display: grid; gap: 10px; }
-    .camera-toggle { align-items: flex-start; line-height: 1.5; }
-    .camera-actions { width: 100%; }
-    .camera-actions button { flex: 1; padding: 9px 5px; font-size: 12px; }
-    #poseStatus { margin: 0; line-height: 1.45; }
-    .camera-preview { margin-top: 0; }
-    #webcam { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #dfdbd7; margin: 0 0 10px; }
-    .camera-tip { margin: 8px 0 0; font-size: 11px; line-height: 1.45; }
-    #poseDebug { overflow-wrap: anywhere; line-height: 1.5; }
-    .camera-preview-title { font-size: 12px; font-weight: 700; margin: 0 0 8px; }
-    .action-bar { gap: 12px; }
-    .action-button { flex: 0 1 196px; }
-    .scene-adjustment { margin: 12px 0; padding: 12px; background: #fff; border-radius: 12px; }
-    .scene-adjustment label { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
-    .scene-adjustment input { width: 100%; margin: 12px 0 5px; }
-    .scene-adjustment p { margin: 4px 0 0; font-size: 12px; color: #756979; }
-    @media (max-width: 920px) {
-      .game-screen { width: min(calc(100% - 24px), 1100px); }
-      .play-layout { grid-template-columns: minmax(0, 1fr); }
-      .camera-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, .9fr); column-gap: 16px; align-items: start; }
-      .camera-heading, .camera-content, #poseStatus { grid-column: 1; }
-      .camera-preview { grid-column: 2; grid-row: 1 / span 3; }
-    }
-    @media (max-width: 600px) {
-      .game-scene { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
-      .camera-section { display: flex; }
-      .camera-preview { width: 100%; }
-      #webcam { max-height: 220px; }
-    }
-
-/* Day 11：貓咪地毯的視覺接觸陰影（底層在 3D canvas 之下） */
+/* Who Controls Whom? — Day 11 Exhibition Two-column V01 */
+:root {
+  color-scheme: light;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --bg: #f3eee9;
+  --ink: #504758;
+  --muted: #817483;
+  --panel: #fffaf6;
+  --line: #e7dfe0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--bg); color: var(--ink); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .52; cursor: not-allowed; filter: saturate(.65); }
+.game-screen {
+  width: min(calc(100% - 40px), 1480px, calc((100dvh - 125px) * 16 / 9 + 375px));
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 18px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.game-header { padding: 0 3px; display: flex; align-items: flex-start; }
+.brand-kicker { color: #948695; font-size: 11px; letter-spacing: .19em; font-weight: 700; }
+.brand h1 { margin: 4px 0 0; font-size: clamp(27px, 2.8vw, 43px); line-height: 1.12; letter-spacing: -.03em; }
+.header-note { display:none; }
+.play-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 22px;
+  align-items: stretch;
+}
+.game-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 0;
+  background: #eadfd5 url('./assets/room_background.png') center/100% 100% no-repeat;
+  border-radius: 22px;
+  box-shadow: 0 12px 32px #74616b14;
+  overflow: hidden;
+  isolation: isolate;
+}
+.game-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.speech-bubble {
+  position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 10; margin: 0; padding: 11px 17px; max-width: calc(100% - 24px);
+  border-radius: 18px; border: 1px solid #e7d9e1; background: #fffaf5ee;
+  text-align: center; font-size: clamp(12px, 1.2vw, 16px); font-weight: 700;
+  box-shadow: 0 6px 20px #55435612; pointer-events: none;
+}
 .cat-ground-shadow {
-  position: absolute;
-  left: 50%;
-  top: 88%;
-  transform: translate(-50%, -50%);
-  width: 24%;
-  height: 5%;
-  border-radius: 50%;
-  background: rgba(65, 60, 58, 0.20);
-  filter: blur(14px);
-  pointer-events: none;
-  z-index: 0;
+  position: absolute; left: 50%; top: 88%; transform: translate(-50%,-50%);
+  width: 24%; height: 5%; border-radius: 50%; background: rgba(65,60,58,.20);
+  filter: blur(14px); pointer-events: none; z-index: 0;
+}
+/* One contiguous control card; no separate floating action cards. */
+.interaction-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 25px #74616b0c;
+}
+.camera-section { min-width: 0; display: flex; flex-direction: column; gap: 11px; }
+.camera-heading { display: flex; gap: 10px; align-items: flex-start; }
+.camera-heading > svg { width: 23px; height: 23px; flex: none; color: #918097; }
+.camera-heading h2 { font-size: 17px; line-height: 1.35; margin: 0 0 4px; }
+.camera-heading p { margin:0; font-size: 12px; color: var(--muted); line-height:1.45; }
+.camera-content { display: grid; gap: 9px; }
+.camera-toggle { display: flex; gap: 7px; font-size: 12px; align-items: center; }
+.camera-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.camera-actions button, .dev-section button {
+  color:var(--ink); background:white; border:1px solid #ded3da;
+  border-radius:10px; padding:8px 6px; font-size:12px;
+}
+.camera-actions button:hover { background:#f4efec; }
+#poseStatus { margin: 0; color: var(--muted); font-size: 11px; line-height:1.4; }
+.camera-preview { margin: 0; }
+.camera-preview-title { font-size: 12px; font-weight: 700; margin: 0 0 7px; }
+#webcam {
+  display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 10;
+  object-fit: cover; background: #dfdbd7; border-radius: 12px;
+  transform: scaleX(-1); margin:0 0 7px;
+}
+#poseDebug { margin: 0 0 3px; font-size: 11px; color:var(--muted); overflow-wrap: anywhere; }
+.camera-tip { margin: 0; font-size: 10px; line-height:1.4; color:#928792; }
+.action-bar {
+  display: grid; grid-template-columns: 1fr; grid-template-rows: repeat(3, 54px);
+  gap: 9px; padding-top: 12px; border-top: 1px solid var(--line);
+  margin-top: auto;
+}
+.action-button {
+  display:flex; flex-direction:row; align-items:center; justify-content: flex-start;
+  gap: 12px; width:100%; min-width:0; height:54px; padding:7px 15px;
+  border:1px solid #e8dfe2; border-radius: 13px; background:#f6f1ed;
+  color:#62566b; font-size:14px; font-weight:700;
+  transition: transform .17s ease, box-shadow .17s ease, background .17s ease;
+}
+.action-button:not(:disabled):hover { transform:translateY(-2px); background:#fff; box-shadow:0 5px 14px #67576616; }
+.action-button:not(:disabled):active { transform:scale(.985); }
+.action-button:focus-visible { outline:2px solid #817982; outline-offset:2px; }
+.action-icon { width:35px; height:35px; flex:none; display:grid; place-items:center; border-radius:50%; background:#ebdce9; }
+.action-icon svg { width:21px; height:21px; }
+.action-eat .action-icon { background: #ecdfcc; }
+.action-throw .action-icon { background: #dbe7ed; }
+.action-label { font-size: 14px; }
+.action-hint { margin: -5px 0 0; font-size: 11px; color: #8d8090; text-align:center; }
+.dev-section { border-radius:14px; padding:11px 15px; background:#f0e9e5; }
+.dev-section summary, .camera-preview summary { cursor:pointer; font-weight:600; font-size:12px; }
+.dev-inner { margin-top: 12px; }
+.panel { padding:14px; margin:10px 0; background:#f9f5f2; border-radius:12px; }
+.panel h2,.panel h3 { font-size:16px; margin:4px 0 10px; }
+.test-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:12px; }
+.control { display:grid; gap:6px; padding:9px; border-radius:10px; background:white; }
+.control label { display:flex; justify-content:space-between; gap:12px; }
+.control input[type=range] { width:100%; }
+.scene-adjustment { margin:12px 0; padding:12px; background:#fff; border-radius:12px; }
+.scene-adjustment label { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
+.scene-adjustment input { width:100%; margin:12px 0 5px; }
+.scene-adjustment p { margin:4px 0 0; font-size:12px; color:#756979; }
+.test-body { padding-top:14px; }
+footer { font-size:10px; color:#a999a6; letter-spacing:.1em; text-align:center; }
+/* Short screen: compress detail within same stage height. */
+@media (min-width: 1001px) and (max-height: 790px) {
+  .game-screen { gap: 10px; padding-top: 10px; }
+  .interaction-sidebar { padding: 12px; gap:8px; }
+  .camera-section { gap: 7px; }
+  .camera-heading h2 { font-size: 14px; }
+  .camera-heading p { font-size: 11px; }
+  #webcam { aspect-ratio: 16 / 8.5; }
+  .camera-tip { display:none; }
+  .action-bar { grid-template-rows: repeat(3, 45px); gap:6px; padding-top:8px; }
+  .action-button { height:45px; padding:4px 12px; }
+  .action-icon { width:31px; height:31px; }
+}
+@media (max-width: 1000px) {
+  .game-screen { width:min(calc(100% - 28px), 900px); }
+  .play-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .interaction-sidebar { display:grid; grid-template-columns:minmax(0,1fr) minmax(190px,.8fr); align-items:start; gap:14px; }
+  .camera-section { grid-column:1; grid-row:1 / span 2; }
+  .action-bar { grid-column:2; grid-row:1; margin-top:0; }
+  .action-hint { grid-column:2; grid-row:2; }
+}
+@media (max-width: 600px) {
+  .game-screen { width:min(calc(100% - 20px), 600px); padding-top:13px; gap:10px; }
+  .brand h1 { font-size: 28px; }
+  .play-layout { gap:12px; }
+  .game-scene { border-radius: 16px; }
+  .speech-bubble { top:10px; padding:8px 10px; font-size:12px; }
+  .interaction-sidebar { display:flex; flex-direction:column; padding:14px; }
+  #webcam { aspect-ratio:16 / 9; max-height:210px; }
+  .action-bar { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows: 72px; gap:7px; }
+  .action-button { height:72px; flex-direction:column; gap:5px; padding:6px 3px; justify-content:center; }
+  .action-icon { width:35px; height:35px; }
+  .action-label { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) { .action-button { transition:none; } }
+
+/* V02: explicitly keep controls within the shared sidebar card on desktop */
+@media (min-width: 1001px) {
+  .play-layout { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 22px; align-items: stretch; }
+  .interaction-sidebar { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
+  .game-scene { grid-column: 1; aspect-ratio: 16 / 9; }
+  .interaction-sidebar > .action-bar { width: 100%; margin-top: auto; display: grid; grid-template-columns: 1fr; grid-template-rows: repeat(3, 54px); }
 }
