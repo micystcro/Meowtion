@@ -630,3 +630,14 @@ body {
     z-index: 1;
   }
 }
+
+/* Meowtion 主標題樣式 */
+.brand h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 46px;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 1px;
+  color: #504758;
+  line-height: 1.2;
+}
